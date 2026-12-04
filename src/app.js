@@ -184,17 +184,23 @@
       e.preventDefault(); if (!req.checkValidity()) { req.reportValidity(); return; }
       var fd = new FormData(req), ok = $('.form-ok', req), cb = req.querySelector('[name=cb]:checked');
       busy(req, true, 'Sending…');
-      post2('/api/request', { name: fd.get('name'), company: fd.get('company'), email: fd.get('email'), phone: fd.get('phone'), vessel: fd.get('vessel'), port: fd.get('port'), type: fd.get('type'), description: fd.get('desc'), callback: cb ? cb.value : '', website: fd.get('website') })
-        .then(function (j) { ok.hidden = false; ok.classList.remove('err'); ok.textContent = 'Request received. Reference ' + j.ref + '. ' + (j.emailed ? 'A confirmation email is on its way and ' : '') + 'the 24/7 team has been notified.'; req.reset(); })
+      post2('/api/request', { name: fd.get('name'), company: fd.get('company'), email: fd.get('email'), phone: fd.get('phone'), vessel: fd.get('vessel'), port: fd.get('port'), type: fd.get('type'), description: fd.get('desc'), callback: cb ? cb.value : '', kind: req.dataset.kind || 'Request', website: fd.get('website') })
+        .then(function (j) { ok.hidden = false; ok.classList.remove('err'); ok.textContent = (req.dataset.kind === 'Enquiry' ? 'Enquiry received. Reference ' + j.ref + '. ' + (j.emailed ? 'A confirmation email is on its way and ' : '') + 'our team will direct it to the appropriate department.' : 'Request received. Reference ' + j.ref + '. ' + (j.emailed ? 'A confirmation email is on its way and ' : '') + 'the 24/7 team has been notified.'); req.reset(); })
         .catch(function (x) { ok.hidden = false; ok.classList.add('err'); ok.textContent = x.message; })
         .then(function () { busy(req, false); ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     };
     var dlg = $('#tmd');
     if (dlg) {
-      $$('.tm').forEach(function (b) { b.onclick = function () { $('h2', dlg).textContent = b.dataset.n; $('.role', dlg).textContent = b.dataset.r; dlg.showModal(); }; });
+      $$('.tm').forEach(function (b) { b.onclick = function () { var d = b.dataset; $('h2', dlg).textContent = d.n; $('.role', dlg).textContent = d.r; var em = $('.em', dlg), ph = $('.ph', dlg); em.href = 'mailto:' + d.e; $('span', em).textContent = d.e; ph.href = 'tel:' + d.p.replace(/[^+\d]/g, ''); $('span', ph).textContent = d.p; dlg.showModal(); }; });
       $('.x', dlg).onclick = function () { dlg.close(); };
-      $('.reveal', dlg).onclick = function () { this.textContent = 'To be confirmed'; };
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     }
+    $$('.xp').forEach(function (x) {
+      var v = $('video', x); if (!v || red) return;
+      x.addEventListener('mouseenter', function () { if (!v.src) v.src = v.dataset.src; x.classList.add('play'); var p = v.play(); if (p && p.catch) p.catch(function () {}); });
+      x.addEventListener('mouseleave', function () { x.classList.remove('play'); v.pause(); });
+    });
+    if (param('hero') === 'port' && $('.hero-alt')) document.body.classList.add('hero-b');
     if ($('#app') && window.MESCO_ADMIN) window.MESCO_ADMIN();
   }
 

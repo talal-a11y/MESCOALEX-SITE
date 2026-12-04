@@ -549,3 +549,71 @@ ul.ticks{gap:14px}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 .form-ok.err{background:#FDECEC;color:#9B1C1C}
 button[disabled]{opacity:.6;cursor:progress}
+
+/* ===== Draft 8: December feedback ===== */
+/* Lists: one point per line */
+ul.plain{columns:1}
+.defs>div{grid-template-columns:46px 1fr}
+
+/* Our Expertise: one service per line, with its own clip */
+.xp-list{margin-top:44px;border-top:1px solid rgba(156,196,236,.22)}
+.xp{position:relative;display:grid;grid-template-columns:200px 58px minmax(0,1fr) 48px;gap:28px;align-items:center;padding:22px 0;border-bottom:1px solid rgba(156,196,236,.22);color:#fff;text-decoration:none;isolation:isolate}
+.xp::before{content:"";position:absolute;inset:0 -24px;background:linear-gradient(90deg,rgba(30,111,192,.55),rgba(30,111,192,.08));transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease);z-index:-1}
+a.xp:hover::before{transform:scaleX(1)}
+.xp-media{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--deep)}
+.xp-media img,.xp-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),opacity .4s}
+.xp-media video{opacity:0}.xp.play .xp-media video{opacity:1}.xp:hover .xp-media img{transform:scale(1.06)}
+.xp .svc-ic{margin:0;background:rgba(255,255,255,.1);color:#fff;transition:transform .5s var(--ease),background .4s}
+a.xp:hover .svc-ic{background:var(--sos);color:var(--deep);transform:rotate(-10deg)}
+.xp h3{font:700 clamp(1.400rem,2.200vw,2rem)/1.1 Disp,sans-serif;color:#fff;margin:0 0 .3em;letter-spacing:-.01em}
+.xp p{margin:0;color:#C9D8EC;max-width:52em;line-height:1.55}
+.xp-go{display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(255,255,255,.35);border-radius:50%;transition:background .4s,border-color .4s,transform .4s var(--ease)}
+.xp-go .ic{width:20px;height:20px}
+a.xp:hover .xp-go{background:var(--sos);border-color:var(--sos);color:var(--deep);transform:translateX(6px)}
+.xp-fixed .svc-ic{background:var(--sos);color:var(--deep)}
+.svc-fixed{cursor:default}.svc-fixed::before{display:none}
+@media(max-width:900px){.xp{grid-template-columns:52px minmax(0,1fr) 40px;gap:16px}.xp-media{display:none}.xp-go{width:38px;height:38px}}
+@media(max-width:560px){.xp{grid-template-columns:minmax(0,1fr) 36px;padding:20px 0}.xp .svc-ic{display:none}}
+
+/* Trusted by: logos only, white tiles on the blue band */
+.trust .trust-head{margin-bottom:10px}
+.mq-logos .mq-in{gap:20px;animation-duration:70s}
+.mq-logos+.mq-logos .mq-in{animation-duration:80s}
+.lg-tile{display:grid;place-items:center;flex:none;width:220px;height:120px;padding:18px 26px;background:#fff;border-radius:4px;box-shadow:0 18px 30px -20px rgba(0,0,0,.45)}
+.lg-tile img{max-width:100%;max-height:78px;object-fit:contain;filter:grayscale(1);opacity:.85;transition:filter .4s,opacity .4s}
+.lg-tile:hover img{filter:none;opacity:1}
+.lg-missing span{font:700 1.050rem/1.2 Disp,sans-serif;color:var(--ink);text-align:center;white-space:normal}
+@media(max-width:700px){.lg-tile{width:170px;height:96px;padding:14px 18px}.lg-tile img{max-height:60px}}
+
+/* Our Team: by department */
+.dept{margin-top:64px}
+.dept-h{display:flex;align-items:center;gap:20px;font-size:clamp(1.500rem,2.400vw,2rem);margin:0 0 4px}
+.dept-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.dept-h span::before{content:"";display:inline-block;width:22px;height:2px;background:var(--sos);vertical-align:middle;margin-right:14px}
+.tm .tm-c{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--mute);overflow-wrap:anywhere;margin-top:2px}.tm .tm-c .ic{width:15px;height:15px;flex:none;color:var(--sea)}
+.tm .tm-c:first-of-type{margin-top:10px}
+.dlg .av{width:96px;margin-bottom:18px}.dlg-c{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.dlg-c .btn{font-size:.92rem;overflow-wrap:anywhere}
+
+/* Contact: offices with maps */
+.sec-tint{background:var(--foam)}
+.office{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px;padding:40px 0;border-top:1px solid var(--line)}
+.office:last-child{border-bottom:1px solid var(--line)}
+.office h3{display:flex;align-items:center;gap:10px;font-size:1.450rem;margin:0 0 12px}.office h3 .ic{color:var(--sea)}
+.office p{margin:0 0 6px}.ofc-k{margin-top:18px!important;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.ofc-l a{display:block;color:var(--text);text-decoration:none;padding:3px 0}.ofc-l a:hover{color:var(--sea)}
+.office-map{position:relative;min-height:320px;background:var(--foam)}
+.office-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:saturate(.8)}
+.map-open{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:.55em .9em;background:#fff;color:var(--ink);font-weight:600;font-size:.88rem;text-decoration:none;box-shadow:var(--sh)}.map-open .ic{width:16px;height:16px}
+@media(max-width:860px){.office{grid-template-columns:1fr;gap:20px}.office-map{min-height:260px}}
+
+/* Emergency contacts */
+.ec-t{width:100%;border-collapse:collapse;margin-top:14px;font-size:.95rem}
+.ec-t th{text-align:left;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:0 0 8px;border-bottom:1px solid var(--line)}
+.ec-t td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}.ec-t td:first-child{font-weight:600;padding-right:12px}
+.ec-t a{color:var(--sea);text-decoration:none;white-space:nowrap}
+
+/* Hero option B (Port of Alexandria) at /?hero=port */
+.hero-alt{display:none}.hero-b .hero-alt{display:block}.hero-b .hero-art:not(.hero-alt){display:none}
+.card-sos .ec-t a{color:var(--sos)}.card-sos .ec-t th{color:#9FB3D6;border-color:rgba(255,255,255,.18)}.card-sos .ec-t td{border-color:rgba(255,255,255,.12)}
+@media(max-width:900px){.xp{grid-template-columns:128px minmax(0,1fr) 40px;gap:16px}.xp-media{display:block}.xp .svc-ic{display:none}}
+@media(max-width:560px){.xp{grid-template-columns:92px minmax(0,1fr) 32px;gap:14px;align-items:start}.xp-go{width:32px;height:32px;margin-top:4px}.xp-media{aspect-ratio:1}.xp h3{font-size:1.250rem}.xp p{font-size:.92rem}}
