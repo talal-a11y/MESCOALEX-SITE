@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 8 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 8.1 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -147,19 +147,18 @@ const P = (route, title, body, cls = '') => { pages[route] = { title, body, cls 
 
 /* Trusted by: logos only. A club whose logo file has not arrived yet shows its name in the same tile. */
 const clubLogo = ([n, f]) => { const x = ['svg', 'png', 'webp', 'jpg'].find(e => has(`media/clubs/${f}.${e}`));
-  return `<span class="lg-tile${x ? '' : ' lg-missing'}">${x ? `<img src="/assets/clubs/${f}.${x}" alt="${esc(n)}" loading="lazy">` : `<span>${esc(n)}</span>`}</span>`; };
+  return x ? `<span class="cl"><img src="/assets/clubs/${f}.${x}" alt="${esc(n)}" loading="lazy"></span>` : `<span class="cl cl-name">${esc(n)}</span>`; };
 const logoRow = a => `<div class="mq mq-logos"><div class="mq-in">${a.map(clubLogo).join('')}${a.map(clubLogo).join('').replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"')}</div></div>`;
 
 const NUMS = [["<em class=\"cnt\" data-count=\"65\">65</em>+ Years", "Of maritime excellence"], ["24/7", "Emergency response, 365 days a year"], ["Nationwide Coverage", "Across all Egyptian ports"], ["One Trusted Partner", "Surveys, claims, legal, consultancy and crew support under one roof"]];
-/* Our Expertise: one service per line, each with its own clip (poster image; the clip plays on hover). */
-const xpRow = (s, i) => { const v = svcV(s), inner = `<span class="xp-media"><img src="/assets/v/${v}.jpg" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="/assets/v/${v}.mp4"></video></span>${icon(s.icon, 'svc-ic')}<span class="xp-t"><h3>${esc(s.name)}</h3><p>${esc(s.overview)}</p></span>${s.fixed ? '' : `<span class="xp-go">${icon('arrow')}</span>`}`;
-  return s.fixed ? `<div class="xp rv fx-l xp-fixed" id="${s.slug}" style="--d:${i * .08}s">${inner}</div>` : `<a class="xp rv fx-l" style="--d:${i * .08}s" href="${svcHref(s)}">${inner}</a>`; };
+const LINKED = SERVICES.filter(s => !s.fixed), FIXED = SERVICES.find(s => s.fixed);
 P('/', HOME.seoTitle, `
 <section class="hero">${vid('home', 'hero-art')}${has('media/v/home-port.mp4') ? vid('home-port', 'hero-art hero-alt') : ''}<div class="hero-veil"></div>
 <div class="wrap hero-txt"><span class="hero-logo-slot"><img class="hero-logo" src="/assets/logo-white.png" alt="" width="1400" height="395"></span><h1 class="type" aria-label="Over 65 years of expertise on the ground, on board, and at sea.">Over 65 years of expertise<br>on the ground, on board,<br>and at sea.</h1><p class="lead rv">${esc(HOME.intro)}</p>
 <div class="btns rv"><a class="btn btn-sos" href="/request-assistance/"><span class="beacon"></span>24/7 Emergency Response</a><a class="btn btn-ghost-l" href="/services/">Our Expertise ${icon('arrow')}</a></div></div></section>
 <section class="nums"><div class="nums-in">${NUMS.map(([a, b], i) => `<div class="rv fx-l" style="--d:${i * .14}s"><b class="num">${a}</b><span>${esc(b)}</span></div>`).join('')}</div></section>
-<section class="exp-sec"><span class="rule rv"></span><div class="wrap"><h2 class="st split">Our Expertise</h2><div class="xp-list">${SERVICES.map(xpRow).join('')}</div></div></section>
+<section class="exp-sec"><span class="rule rv"></span><div class="wrap"><h2 class="st split">Our Expertise</h2><div class="cards5">${LINKED.map((s, i) => `<a class="c5 rv fx-flip" style="--d:${i * .11}s" href="${svcHref(s)}"><span class="c5-glow"></span>${icon(s.icon, 'svc-ic')}<h3>${esc(s.name)}</h3><p>${esc(s.overview)}</p><span class="more">View service ${icon('arrow')}</span></a>`).join('')}</div>
+<div class="fx-svc rv" id="${FIXED.slug}" style="--d:.5s"><span class="fx-ic">${icon(FIXED.icon)}</span><h3>${esc(FIXED.name)}</h3><p>${esc(FIXED.overview)}</p></div></div></section>
 <section class="trust"><span class="rule rv"></span><div class="wrap trust-head"><h2 class="st split">${esc(HOME.trustedTitle)}</h2></div>
 ${logoRow(HOME.appointments.slice(0, 9))}${logoRow(HOME.appointments.slice(9))}</section>
 <section class="team-sec"><span class="rule rv"></span><div class="wrap team-grid"><div class="team-copy"><h2 class="st split">${esc(HOME.teamTitle)}</h2><div class="rv">${HOME.team.map(p => `<p>${esc(p)}</p>`).join('')}<a class="btn btn-light" href="/team/">Meet Our Team ${icon('arrow')}</a></div></div><div class="team-v rv fx-r">${vid('team', 'portrait-v')}</div></div></section>`, 'home');
@@ -181,11 +180,14 @@ P('/about/', 'About MESCO', pageHead('Since 1960', ABOUT.title, ABOUT.tagline) +
 <div class="mv"><div class="rv"><h2>Our Mission</h2><p>${esc(ABOUT.mission)}</p></div><div class="rv"><h2>Our Vision</h2><p>${esc(ABOUT.vision)}</p></div></div></article>
 <aside class="side side-quote"><div class="yr"><b class="num">1960</b><span>Established by Mr. Hamdy El Sabbagh</span></div><p class="big">${esc(ABOUT.closing[0])}</p><p>${esc(ABOUT.closing[1])}</p></aside></div></section>`);
 
-const AV = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M8 64c2-16 12-24 24-24s22 8 24 24z"/></svg>';
+const initials = n => { const w = n.split(' '); return (w[0][0] + w[w.length - 1][0]).toUpperCase(); };
+const pdata = ([n, r, e, ph], d) => `data-n="${esc(n)}" data-r="${esc(r)}" data-e="${esc(e)}" data-p="${esc(ph)}" data-d="${esc(d)}" data-i="${initials(n)}"`;
+const leaderCard = (p, i) => `<article class="ld rv" style="--d:${i * .1}s"><span class="mono">${initials(p[0])}</span><h3>${esc(p[0])}</h3><p class="ld-r">${esc(p[1])}</p><div class="ld-c">${mail(p[2])}${tel(p[3])}</div><button class="more tm" ${pdata(p, '')}>View Profile ${icon('arrow')}</button></article>`;
+const personRow = (p, d) => `<li class="pr rv"><span class="mono">${initials(p[0])}</span><div class="pr-n"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div><div class="pr-c">${mail(p[2])}${tel(p[3])}</div><button class="more tm" ${pdata(p, d)}>View Profile ${icon('arrow')}</button></li>`;
 P('/team/', 'Our Team | MESCO', pageHead('Meet Our Team', TEAM_PAGE.title, TEAM_PAGE.tagline, 'lng') +
-  `<section class="sec"><div class="wrap">${TEAM_PAGE.intro.map((p, i) => `<p class="${i ? '' : 'lead '}narrow">${esc(p)}</p>`).join('')}
-${TEAM.map((g, gi) => `<div class="dept">${g.dept ? `<h2 class="dept-h rv"><span>${esc(g.dept)}</span></h2>` : ''}<div class="team">${g.people.map(([n, r, e, ph], i) => `<button class="tm rv" style="--d:${i * .06}s" data-n="${esc(n)}" data-r="${esc(r)}" data-e="${esc(e)}" data-p="${esc(ph)}"><span class="av av${(gi + i) % 3}">${AV}</span><b>${esc(n)}</b><i>${esc(r)}</i><span class="tm-c">${icon('mail')}${esc(e)}</span><span class="tm-c">${icon('phone')}${esc(ph)}</span><span class="more">View Profile ${icon('arrow')}</span></button>`).join('')}</div></div>`).join('')}</div></section>
-<dialog class="dlg" id="tmd"><button class="x" aria-label="Close">×</button><span class="av av0">${AV}</span><h2></h2><p class="role"></p><p class="dlg-c"><a class="btn btn-ghost em" href="#">${icon('mail')} <span></span></a> <a class="btn btn-ghost ph" href="#">${icon('phone')} <span></span></a></p></dialog>`);
+  `<section class="sec team-dir"><div class="wrap"><div class="td-intro"><p class="lead">${esc(TEAM_PAGE.intro[0])}</p><p>${esc(TEAM_PAGE.intro[1])}</p></div>
+${TEAM.map(g => g.dept ? `<section class="dept"><h2 class="dept-h rv">${esc(g.dept)}</h2><ul class="people">${g.people.map(p => personRow(p, g.dept)).join('')}</ul></section>` : `<div class="leaders">${g.people.map(leaderCard).join('')}</div>`).join('')}</div></section>
+<dialog class="dlg" id="tmd"><button class="x" aria-label="Close">×</button><span class="mono"></span><h2></h2><p class="role"></p><p class="dlg-d"></p><div class="dlg-c"><a class="em" href="#">${icon('mail')}<span></span></a><a class="ph" href="#">${icon('phone')}<span></span></a></div></dialog>`);
 
 P('/news/', 'News | MESCO', pageHead('Resources', 'Guidelines & News', '', 'trust') +
   `<section class="sec"><div class="wrap two"><div><div class="filters" id="filters"><button class="on" data-c="">All</button>${CATS.map(c => `<button data-c="${esc(c)}">${esc(c === 'Circular' ? 'Circulars' : c)}</button>`).join('')}</div><div class="log" data-posts="all"></div></div>
@@ -193,22 +195,24 @@ P('/news/', 'News | MESCO', pageHead('Resources', 'Guidelines & News', '', 'trus
 P('/news/post/', 'News | MESCO', `<div id="post"></div>`);
 
 const C = CONTACT;
-const office = o => `<div class="office rv"><div class="office-t"><h3>${icon('pin')} ${esc(o.name)}</h3>${o.org ? `<p><b>${esc(o.org)}</b></p>` : ''}<p>${esc(o.address)}</p>
-<p class="ofc-k">Telephone</p><p class="ofc-l">${o.phones.map(tel).join('')}</p><p class="ofc-k">Email</p><p class="ofc-l">${o.emails.map(mail).join('')}</p></div>
-<div class="office-map"><iframe title="Map: ${esc(o.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(o.map)}&z=16&output=embed"></iframe><a class="map-open" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.map)}" target="_blank" rel="noopener">Open in Google Maps ${icon('arrow')}</a></div></div>`;
-const emergencyList = `<h2>${esc(C.emergencyTitle)}</h2><p>${esc(C.emergencyLead)}</p><ul class="plain">${C.emergency.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-const contactsTable = `<div class="card card-sos ec"><span class="morse" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><i></i><i></i><i></i></span><h3>${icon('phone')} ${esc(C.contactsTitle)}</h3><p>${esc(C.contactsLead)}</p>
-<table class="ec-t"><thead><tr><th>Contact</th><th>Mobile</th></tr></thead><tbody>${C.contacts.map(([n, ps]) => `<tr><td>${esc(n)}</td><td>${ps.map(tel).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`;
+const office = o => `<article class="office rv"><div class="office-map"><iframe title="Map: ${esc(o.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(o.map)}&z=16&output=embed"></iframe></div>
+<div class="office-t"><h3>${esc(o.name)}</h3>${o.org ? `<p class="office-org">${esc(o.org)}</p>` : ''}<p class="office-a">${icon('pin')}<span>${esc(o.address)}</span></p>
+<div class="office-g"><div><p class="ofc-k">Telephone</p>${o.phones.map(tel).join('')}</div><div><p class="ofc-k">Email</p>${o.emails.map(mail).join('')}</div></div>
+<a class="more" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.map)}" target="_blank" rel="noopener">Open in Google Maps ${icon('arrow')}</a></div></article>`;
+const HQ = C.offices[0];
 
 P('/contact/', 'Contact Us | MESCO', pageHead('24/7 Assistance', C.title, C.tagline, 'help') +
-  `<section class="sec"><div class="wrap"><div class="narrow">${C.intro.map((p, i) => `<p class="${i ? '' : 'lead'}">${esc(p)}</p>`).join('')}</div></div></section>
-<section class="sec sec-tint"><div class="wrap two"><div><h2 class="st">${esc(C.enquiryTitle)}</h2><p>${esc(C.enquiry)}</p>${FORM('Enquiry')}</div>
-<aside><div class="card card-sos"><h3>${icon('phone')} ${esc(C.emergencyTitle)}</h3><p>Our emergency response team is available 24/7.</p><a class="btn btn-sos" href="/request-assistance/"><span class="beacon"></span>24/7 Emergency Assistance</a></div></aside></div></section>
-<section class="sec" id="offices"><div class="wrap"><h2 class="st">Our Offices</h2>${C.offices.map(office).join('')}</div></section>`);
+  `<section class="sec ct"><div class="wrap ct-grid"><div class="ct-main"><div class="ct-intro"><p class="lead">${esc(C.intro[0])}</p><p>${esc(C.intro[1])}</p></div>
+<div class="panel"><h2>${esc(C.enquiryTitle)}</h2><p>${esc(C.enquiry)}</p>${FORM('Enquiry')}</div></div>
+<aside class="ct-side"><div class="sos-card"><span class="morse" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><i></i><i></i><i></i></span><h3>${esc(C.emergencyTitle)}</h3><p>${esc(C.emergencyLead.replace(' to assist with:', '.'))}</p><a class="btn btn-sos" href="/request-assistance/"><span class="beacon"></span>24/7 Emergency Assistance</a></div>
+<div class="quick"><h3>${esc(HQ.name)}</h3><p>${esc(HQ.address)}</p><p class="quick-l">${icon('phone')}${tel(HQ.phones[0])}</p><p class="quick-l">${icon('mail')}${mail(HQ.emails[0])}</p><a class="more" href="#offices">Our Offices ${icon('arrow')}</a></div></aside></div></section>
+<section class="sec offices" id="offices"><div class="wrap"><h2 class="st">Our Offices</h2><div class="office-grid">${C.offices.map(office).join('')}</div></div></section>`);
 
 P('/request-assistance/', '24/7 Emergency Assistance | MESCO', pageHead('Contact Us', '24/7 Emergency Assistance', HOME.helpSub, 'help') +
-  `<section class="sec"><div class="wrap two"><div class="prose">${emergencyList}<h2 class="st">Request Assistance</h2>${FORM('Request')}</div>
-<aside>${contactsTable}</aside></div></section>`);
+  `<section class="em-band"><div class="wrap"><div class="em-head"><span class="morse" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><i></i><i></i><i></i></span><h2>${esc(C.contactsTitle)}</h2><p>${esc(C.contactsLead)}</p></div>
+<ul class="em-grid">${C.contacts.map(([n, ps], i) => `<li class="rv" style="--d:${i * .05}s"><b>${esc(n)}</b>${ps.map(x => `<a href="tel:${x.replace(/[^+\d]/g, '')}">${icon('phone')}${esc(x)}</a>`).join('')}</li>`).join('')}</ul></div></section>
+<section class="sec"><div class="wrap em-two"><div class="em-list"><h2>${esc(C.emergencyTitle)}</h2><p>${esc(C.emergencyLead)}</p><ul class="ticks">${C.emergency.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+<div class="panel"><h2>Request Assistance</h2>${FORM('Request')}</div></div></section>`);
 for (const [u, t] of [['/privacy/', 'Privacy Policy'], ['/terms/', 'Terms & Conditions']]) P(u, `${t} | MESCO`, pageHead('Legal', t, '') + `<section class="sec"><div class="wrap prose"><p class="pending">Text to follow.</p></div></section>`);
 P('/admin/', 'MESCO admin', `<div id="app" data-mark='${MARK(true)}' data-markd='${MARK()}'></div>`, 'adm');
 

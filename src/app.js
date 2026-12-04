@@ -191,15 +191,10 @@
     };
     var dlg = $('#tmd');
     if (dlg) {
-      $$('.tm').forEach(function (b) { b.onclick = function () { var d = b.dataset; $('h2', dlg).textContent = d.n; $('.role', dlg).textContent = d.r; var em = $('.em', dlg), ph = $('.ph', dlg); em.href = 'mailto:' + d.e; $('span', em).textContent = d.e; ph.href = 'tel:' + d.p.replace(/[^+\d]/g, ''); $('span', ph).textContent = d.p; dlg.showModal(); }; });
+      $$('.tm').forEach(function (b) { b.onclick = function () { var d = b.dataset; $('h2', dlg).textContent = d.n; $('.role', dlg).textContent = d.r; $('.dlg-d', dlg).textContent = d.d; $('.mono', dlg).textContent = d.i; var em = $('.em', dlg), ph = $('.ph', dlg); em.href = 'mailto:' + d.e; $('span', em).textContent = d.e; ph.href = 'tel:' + d.p.replace(/[^+\d]/g, ''); $('span', ph).textContent = d.p; dlg.showModal(); }; });
       $('.x', dlg).onclick = function () { dlg.close(); };
       dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     }
-    $$('.xp').forEach(function (x) {
-      var v = $('video', x); if (!v || red) return;
-      x.addEventListener('mouseenter', function () { if (!v.src) v.src = v.dataset.src; x.classList.add('play'); var p = v.play(); if (p && p.catch) p.catch(function () {}); });
-      x.addEventListener('mouseleave', function () { x.classList.remove('play'); v.pause(); });
-    });
     if (param('hero') === 'port' && $('.hero-alt')) document.body.classList.add('hero-b');
     if ($('#app') && window.MESCO_ADMIN) window.MESCO_ADMIN();
   }
