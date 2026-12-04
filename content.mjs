@@ -25,7 +25,7 @@ export const HOME = {
   // Logos only on the site: [name, file, extension]. Files sit in the media store under clubs/. No extension = logo not collected yet (name shown).
   appointments: [
     ['UK Club', 'uk-club'], ['West of England', 'west-of-england', 'svg'], ['Japan P&I Club', 'japan-pi', 'svg'], ['NorthStandard', 'northstandard', 'svg'], ['Steamship Mutual', 'steamship-mutual', 'png'],
-    ['The Shipowners’ Club', 'shipowners-club', 'svg'], ['The London P&I Club', 'london-pi', 'svg'], ['American Club', 'american-club', 'png'], ['British Marine', 'british-marine', 'svg'],
+    ['The Shipowners’ Club', 'shipowners-club'], ['The London P&I Club', 'london-pi', 'svg'], ['American Club', 'american-club'], ['British Marine', 'british-marine', 'svg'],
     ['Al-Bahriah Insurance & Reinsurance', 'al-bahriah'], ['Hydor P&I', 'hydor', 'svg'], ['Turk P&I Club', 'turk-pi'], ['China P&I Club', 'china-pi', 'svg'], ['TT Club', 'tt-club'],
     ['ITIC', 'itic'], ['MSIG Specialty Marine NV', 'msig', 'svg'], ['PICC', 'picc', 'svg'], ['Richards Hogg Lindley (RHL)', 'rhl', 'svg'],
   ],
