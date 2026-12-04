@@ -191,7 +191,7 @@
     };
     var dlg = $('#tmd');
     if (dlg) {
-      $$('.tm').forEach(function (b) { b.onclick = function () { var d = b.dataset; $('h2', dlg).textContent = d.n; $('.role', dlg).textContent = d.r; $('.dlg-d', dlg).textContent = d.d; $('.mono', dlg).textContent = d.i; var em = $('.em', dlg), ph = $('.ph', dlg); em.href = 'mailto:' + d.e; $('span', em).textContent = d.e; ph.href = 'tel:' + d.p.replace(/[^+\d]/g, ''); $('span', ph).textContent = d.p; dlg.showModal(); }; });
+      $$('.tm').forEach(function (b) { b.onclick = function () { var d = b.dataset; $('h2', dlg).textContent = d.n; $('.role', dlg).textContent = d.r; $('.dlg-d', dlg).textContent = d.d; $('.mono', dlg).textContent = d.i; var em = $('.dlg-em', dlg), ph = $('.dlg-ph', dlg); em.href = 'mailto:' + d.e; $('span', em).textContent = d.e; ph.href = 'tel:' + d.p.replace(/[^+\d]/g, ''); $('span', ph).textContent = d.p; dlg.showModal(); }; });
       $('.x', dlg).onclick = function () { dlg.close(); };
       dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     }

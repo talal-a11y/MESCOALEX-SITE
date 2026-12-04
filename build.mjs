@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 8.1 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 8.2 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -146,8 +146,8 @@ const pages = {};
 const P = (route, title, body, cls = '') => { pages[route] = { title, body, cls }; };
 
 /* Trusted by: logos only. A club whose logo file has not arrived yet shows its name in the same tile. */
-const clubLogo = ([n, f]) => { const x = ['svg', 'png', 'webp', 'jpg'].find(e => has(`media/clubs/${f}.${e}`));
-  return x ? `<span class="cl"><img src="/assets/clubs/${f}.${x}" alt="${esc(n)}" loading="lazy"></span>` : `<span class="cl cl-name">${esc(n)}</span>`; };
+const CLUB_SRC = 'https://vxyfumdmikkuzarbetga.supabase.co/storage/v1/object/public/media/clubs/';
+const clubLogo = ([n, f, x]) => x ? `<span class="cl"><img src="${CLUB_SRC}${f}.${x}" alt="${esc(n)}" loading="lazy"></span>` : `<span class="cl cl-name">${esc(n)}</span>`;
 const logoRow = a => `<div class="mq mq-logos"><div class="mq-in">${a.map(clubLogo).join('')}${a.map(clubLogo).join('').replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"')}</div></div>`;
 
 const NUMS = [["<em class=\"cnt\" data-count=\"65\">65</em>+ Years", "Of maritime excellence"], ["24/7", "Emergency response, 365 days a year"], ["Nationwide Coverage", "Across all Egyptian ports"], ["One Trusted Partner", "Surveys, claims, legal, consultancy and crew support under one roof"]];
@@ -187,7 +187,7 @@ const personRow = (p, d) => `<li class="pr rv"><span class="mono">${initials(p[0
 P('/team/', 'Our Team | MESCO', pageHead('Meet Our Team', TEAM_PAGE.title, TEAM_PAGE.tagline, 'lng') +
   `<section class="sec team-dir"><div class="wrap"><div class="td-intro"><p class="lead">${esc(TEAM_PAGE.intro[0])}</p><p>${esc(TEAM_PAGE.intro[1])}</p></div>
 ${TEAM.map(g => g.dept ? `<section class="dept"><h2 class="dept-h rv">${esc(g.dept)}</h2><ul class="people">${g.people.map(p => personRow(p, g.dept)).join('')}</ul></section>` : `<div class="leaders">${g.people.map(leaderCard).join('')}</div>`).join('')}</div></section>
-<dialog class="dlg" id="tmd"><button class="x" aria-label="Close">×</button><span class="mono"></span><h2></h2><p class="role"></p><p class="dlg-d"></p><div class="dlg-c"><a class="em" href="#">${icon('mail')}<span></span></a><a class="ph" href="#">${icon('phone')}<span></span></a></div></dialog>`);
+<dialog class="dlg" id="tmd"><button class="x" aria-label="Close">×</button><span class="mono"></span><h2></h2><p class="role"></p><p class="dlg-d"></p><div class="dlg-c"><a class="dlg-em" href="#">${icon('mail')}<span></span></a><a class="dlg-ph" href="#">${icon('phone')}<span></span></a></div></dialog>`);
 
 P('/news/', 'News | MESCO', pageHead('Resources', 'Guidelines & News', '', 'trust') +
   `<section class="sec"><div class="wrap two"><div><div class="filters" id="filters"><button class="on" data-c="">All</button>${CATS.map(c => `<button data-c="${esc(c)}">${esc(c === 'Circular' ? 'Circulars' : c)}</button>`).join('')}</div><div class="log" data-posts="all"></div></div>

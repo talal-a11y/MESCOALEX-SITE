@@ -22,12 +22,12 @@ export const HOME = {
   seoTitle: 'Integrated Maritime Services in Egypt | P&I Correspondence • Marine Surveys • Claims & Legal Services • Marine Consultancy',
   seoDesc: 'MESCO is Egypt’s trusted maritime partner since 1960, providing integrated P&I correspondence, marine surveys, claims handling, maritime legal services, marine consultancy, crew, medical & repatriation services, and Suez Canal support across all Egyptian ports with 24/7 emergency response.',
   trustedTitle: 'Trusted by Leading P&I Clubs Worldwide',
-  // Logos only on the site. File names expected in media/clubs/<file>.png|svg
+  // Logos only on the site: [name, file, extension]. Files sit in the media store under clubs/. No extension = logo not collected yet (name shown).
   appointments: [
-    ['UK Club', 'uk-club'], ['West of England', 'west-of-england'], ['Japan P&I Club', 'japan-pi'], ['NorthStandard', 'northstandard'], ['Steamship Mutual', 'steamship-mutual'],
-    ['The Shipowners’ Club', 'shipowners-club'], ['The London P&I Club', 'london-pi'], ['American Club', 'american-club'], ['British Marine', 'british-marine'],
-    ['Al-Bahriah Insurance & Reinsurance', 'al-bahriah'], ['Hydor P&I', 'hydor'], ['Turk P&I Club', 'turk-pi'], ['China P&I Club', 'china-pi'], ['TT Club', 'tt-club'],
-    ['ITIC', 'itic'], ['MSIG Specialty Marine NV', 'msig'], ['PICC', 'picc'], ['Richards Hogg Lindley (RHL)', 'rhl'],
+    ['UK Club', 'uk-club'], ['West of England', 'west-of-england', 'svg'], ['Japan P&I Club', 'japan-pi', 'svg'], ['NorthStandard', 'northstandard', 'svg'], ['Steamship Mutual', 'steamship-mutual', 'png'],
+    ['The Shipowners’ Club', 'shipowners-club', 'svg'], ['The London P&I Club', 'london-pi', 'svg'], ['American Club', 'american-club', 'png'], ['British Marine', 'british-marine', 'svg'],
+    ['Al-Bahriah Insurance & Reinsurance', 'al-bahriah'], ['Hydor P&I', 'hydor', 'svg'], ['Turk P&I Club', 'turk-pi'], ['China P&I Club', 'china-pi', 'svg'], ['TT Club', 'tt-club'],
+    ['ITIC', 'itic'], ['MSIG Specialty Marine NV', 'msig', 'svg'], ['PICC', 'picc', 'svg'], ['Richards Hogg Lindley (RHL)', 'rhl', 'svg'],
   ],
   teamTitle: 'Meet Our Team',
   team: ['Behind every assignment is a multidisciplinary team of maritime lawyers, claims specialists, consultants, and crew assistance professionals committed to delivering timely, practical, and commercially focused solutions.', 'Meet the experienced professionals behind MESCO’s trusted reputation, delivering practical maritime solutions across every Egyptian port.'],

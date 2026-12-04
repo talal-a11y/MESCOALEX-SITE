@@ -666,3 +666,8 @@ button.more{white-space:nowrap;flex-direction:row}button.more .ic{display:inline
 .trust .trust-head::before,.trust .trust-head::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.7)}
 .trust .trust-head h2{flex:none;max-width:min(100% - 120px,16em)}
 @media(max-width:700px){.trust .trust-head::before,.trust .trust-head::after{flex:0 0 22px}.trust .trust-head h2{max-width:none;flex:1}}
+
+.cl img{height:54px;width:auto;max-width:200px;max-height:none}
+.cl img[src*="msig"],.cl img[src*="steamship"],.cl img[src*="london-pi"],.cl img[src*="northstandard"]{height:76px}
+.cl img[src*="japan-pi"],.cl img[src*="rhl"],.cl img[src*="picc"],.cl img[src*="china-pi"]{height:38px;max-width:230px}
+@media(max-width:700px){.cl img{height:40px}.cl img[src*="msig"],.cl img[src*="steamship"],.cl img[src*="london-pi"],.cl img[src*="northstandard"]{height:56px}.cl img[src*="japan-pi"],.cl img[src*="rhl"],.cl img[src*="picc"],.cl img[src*="china-pi"]{height:28px}}
