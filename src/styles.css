@@ -660,3 +660,9 @@ button.more .ic{width:18px;height:18px;transition:transform .3s var(--ease)}butt
 button.more{white-space:nowrap;flex-direction:row}button.more .ic{display:inline-block;flex:none;margin:0}.ld .more{align-self:flex-start}
 .em-grid b{margin-bottom:0}.em-grid li{justify-content:flex-start}
 @media(max-width:900px){.c5{min-height:0!important;padding:26px 22px 24px}.c5 h3{min-height:0}.c5 p{margin-bottom:22px}}
+
+/* Trusted by: centred heading with a rule either side */
+.trust .trust-head{display:flex;align-items:center;gap:clamp(18px,3vw,44px);text-align:center;margin-bottom:56px}
+.trust .trust-head::before,.trust .trust-head::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.7)}
+.trust .trust-head h2{flex:none;max-width:min(100% - 120px,16em)}
+@media(max-width:700px){.trust .trust-head::before,.trust .trust-head::after{flex:0 0 22px}.trust .trust-head h2{max-width:none;flex:1}}
