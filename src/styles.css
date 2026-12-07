@@ -671,3 +671,26 @@ button.more{white-space:nowrap;flex-direction:row}button.more .ic{display:inline
 .cl img[src*="msig"],.cl img[src*="steamship"],.cl img[src*="london-pi"],.cl img[src*="northstandard"]{height:76px}
 .cl img[src*="japan-pi"],.cl img[src*="rhl"],.cl img[src*="picc"],.cl img[src*="china-pi"]{height:38px;max-width:230px}
 @media(max-width:700px){.cl img{height:40px}.cl img[src*="msig"],.cl img[src*="steamship"],.cl img[src*="london-pi"],.cl img[src*="northstandard"]{height:56px}.cl img[src*="japan-pi"],.cl img[src*="rhl"],.cl img[src*="picc"],.cl img[src*="china-pi"]{height:28px}}
+
+/* ---- Draft 8.3 ---- */
+/* Numbers strip: quicker reveal */
+.js .nums.rv-wipe{transition-duration:.55s}
+.js .nums .rv{transition-duration:.45s}
+.nums-in>div:nth-child(n){transition-delay:var(--d,0s)}
+.nums-in>div::before{transition-duration:.6s!important;transition-delay:.1s!important}
+/* Six service cards, Marine Consultancy first and not clickable */
+.cards6{grid-template-columns:repeat(3,1fr)}
+.cards6 .c5{min-height:300px}
+.cards6 .c5 h3{min-height:0}
+.c5-fixed{cursor:default;background:linear-gradient(180deg,rgba(242,179,61,.2),rgba(242,179,61,.05));border-color:rgba(242,179,61,.55)}
+.c5-fixed .svc-ic{background:var(--sos);color:var(--deep)}
+.c5-fixed::after{transform:scaleX(1)}
+.c5-fixed:hover{background:linear-gradient(180deg,rgba(242,179,61,.28),rgba(242,179,61,.08));border-color:var(--sos)}
+@media(max-width:900px){.cards6{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.cards6{grid-template-columns:1fr}}
+/* Club logo sizes for the files Talal supplied */
+.cl img[src*="tt-club"],.cl img[src*="turk-pi"],.cl img[src*="american-club"]{height:70px}
+.cl img[src*="al-bahriah"]{height:26px;max-width:300px}
+.cl img[src*="uk-club"],.cl img[src*="itic"]{height:46px}
+.cl img[src*="shipowners"]{height:50px}
+@media(max-width:700px){.cl img[src*="tt-club"],.cl img[src*="turk-pi"],.cl img[src*="american-club"]{height:52px}.cl img[src*="al-bahriah"]{height:20px;max-width:240px}.cl img[src*="uk-club"],.cl img[src*="itic"]{height:34px}.cl img[src*="shipowners"]{height:38px}}

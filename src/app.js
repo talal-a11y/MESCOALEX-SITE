@@ -36,7 +36,7 @@
   }
   function count(el) {
     var to = +el.dataset.count, t0 = performance.now();
-    (function f(now) { var k = Math.min(1, (now - t0) / 1600); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
+    (function f(now) { var k = Math.min(1, (now - t0) / 800); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
   }
   function draw(cat) {
     if (!M.list) { $$('[data-posts]').forEach(function (el) { el.innerHTML = '<p class="pending" style="padding:20px 0">Loading…</p>'; }); M.load().then(function () { draw(cat); }); return; }

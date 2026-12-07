@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 8.2 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 8.3 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -147,7 +147,8 @@ const P = (route, title, body, cls = '') => { pages[route] = { title, body, cls 
 
 /* Trusted by: logos only. A club whose logo file has not arrived yet shows its name in the same tile. */
 const CLUB_SRC = 'https://vxyfumdmikkuzarbetga.supabase.co/storage/v1/object/public/media/clubs/';
-const clubLogo = ([n, f, x]) => x ? `<span class="cl"><img src="${CLUB_SRC}${f}.${x}" alt="${esc(n)}" loading="lazy"></span>` : `<span class="cl cl-name">${esc(n)}</span>`;
+const clubLogo = ([n, f, x]) => { const loc = ['svg', 'png'].find(e => has(`media/clubs/${f}.${e}`)); const src = loc ? `/assets/clubs/${f}.${loc}` : x ? `${CLUB_SRC}${f}.${x}` : '';
+  return src ? `<span class="cl"><img src="${src}" alt="${esc(n)}" loading="lazy"></span>` : `<span class="cl cl-name">${esc(n)}</span>`; };
 const logoRow = a => `<div class="mq mq-logos"><div class="mq-in">${a.map(clubLogo).join('')}${a.map(clubLogo).join('').replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"')}</div></div>`;
 
 const NUMS = [["<em class=\"cnt\" data-count=\"65\">65</em>+ Years", "Of maritime excellence"], ["24/7", "Emergency response, 365 days a year"], ["Nationwide Coverage", "Across all Egyptian ports"], ["One Trusted Partner", "Surveys, claims, legal, consultancy and crew support under one roof"]];
@@ -156,9 +157,10 @@ P('/', HOME.seoTitle, `
 <section class="hero">${vid('home', 'hero-art')}${has('media/v/home-port.mp4') ? vid('home-port', 'hero-art hero-alt') : ''}<div class="hero-veil"></div>
 <div class="wrap hero-txt"><span class="hero-logo-slot"><img class="hero-logo" src="/assets/logo-white.png" alt="" width="1400" height="395"></span><h1 class="type" aria-label="Over 65 years of expertise on the ground, on board, and at sea.">Over 65 years of expertise<br>on the ground, on board,<br>and at sea.</h1><p class="lead rv">${esc(HOME.intro)}</p>
 <div class="btns rv"><a class="btn btn-sos" href="/request-assistance/"><span class="beacon"></span>24/7 Emergency Response</a><a class="btn btn-ghost-l" href="/services/">Our Expertise ${icon('arrow')}</a></div></div></section>
-<section class="nums"><div class="nums-in">${NUMS.map(([a, b], i) => `<div class="rv fx-l" style="--d:${i * .14}s"><b class="num">${a}</b><span>${esc(b)}</span></div>`).join('')}</div></section>
-<section class="exp-sec"><span class="rule rv"></span><div class="wrap"><h2 class="st split">Our Expertise</h2><div class="cards5">${LINKED.map((s, i) => `<a class="c5 rv fx-flip" style="--d:${i * .11}s" href="${svcHref(s)}"><span class="c5-glow"></span>${icon(s.icon, 'svc-ic')}<h3>${esc(s.name)}</h3><p>${esc(s.overview)}</p><span class="more">View service ${icon('arrow')}</span></a>`).join('')}</div>
-<div class="fx-svc rv" id="${FIXED.slug}" style="--d:.5s"><span class="fx-ic">${icon(FIXED.icon)}</span><h3>${esc(FIXED.name)}</h3><p>${esc(FIXED.overview)}</p></div></div></section>
+<section class="nums"><div class="nums-in">${NUMS.map(([a, b], i) => `<div class="rv fx-l" style="--d:${i * .05}s"><b class="num">${a}</b><span>${esc(b)}</span></div>`).join('')}</div></section>
+<section class="exp-sec"><span class="rule rv"></span><div class="wrap"><h2 class="st split">Our Expertise</h2><div class="cards5 cards6">${[FIXED, ...LINKED].map((s, i) => s.fixed
+  ? `<div class="c5 c5-fixed rv fx-flip" id="${s.slug}" style="--d:${i * .08}s"><span class="c5-glow"></span>${icon(s.icon, 'svc-ic')}<h3>${esc(s.name)}</h3><p>${esc(s.overview)}</p></div>`
+  : `<a class="c5 rv fx-flip" style="--d:${i * .08}s" href="${svcHref(s)}"><span class="c5-glow"></span>${icon(s.icon, 'svc-ic')}<h3>${esc(s.name)}</h3><p>${esc(s.overview)}</p><span class="more">View service ${icon('arrow')}</span></a>`).join('')}</div></div></section>
 <section class="trust"><span class="rule rv"></span><div class="wrap trust-head"><h2 class="st split">${esc(HOME.trustedTitle)}</h2></div>
 ${logoRow(HOME.appointments.slice(0, 9))}${logoRow(HOME.appointments.slice(9))}</section>
 <section class="team-sec"><span class="rule rv"></span><div class="wrap team-grid"><div class="team-copy"><h2 class="st split">${esc(HOME.teamTitle)}</h2><div class="rv">${HOME.team.map(p => `<p>${esc(p)}</p>`).join('')}<a class="btn btn-light" href="/team/">Meet Our Team ${icon('arrow')}</a></div></div><div class="team-v rv fx-r">${vid('team', 'portrait-v')}</div></div></section>`, 'home');
