@@ -786,3 +786,6 @@ video[data-v]::-webkit-media-controls{display:none!important}
 @media(max-width:420px){.nums-in{grid-template-columns:1fr}.nums-in>div:nth-child(odd){border-right:0}}
 @media(max-width:900px){.home .hero{flex-direction:column;justify-content:flex-end;align-items:stretch}.hero-txt{margin:0 auto}}
 @media(max-width:900px){.trust .trust-head h2{font-size:clamp(1.500rem,6.400vw,2.100rem);max-width:none;flex:0 1 auto}.trust .trust-head{gap:14px}.trust .trust-head::before,.trust .trust-head::after{flex:1 1 16px}}
+/* Page changes fade through navy, never a light flash */
+html,body{background:var(--deep)}main{background:#EEF3FA}
+@media(max-width:900px){.cl img[src*="al-bahriah"]{max-height:30px}.cl:has(img[src*="al-bahriah"]){padding:0 4px}}
