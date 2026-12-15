@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 9 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 9.1 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -119,13 +119,13 @@ const block = ([t, v, h]) => ({
   cta: () => `<a class="btn btn-sos" href="${h || '/request-assistance/'}">${esc(v)} ${icon('arrow')}</a>`,
 }[t]());
 const soundings = () => { let s = ''; for (let i = 0; i < 16; i++) s += `<text x="${r1(560 + rnd(i + 70) * 860)}" y="${r1(30 + rnd(i + 90) * 250)}">${Math.floor(8 + rnd(i + 40) * 30)}</text>`; return s; };
+const has = f => fs.existsSync(f);
 const VIDS = { home: 'Aerial view of Alexandria harbour', about: 'Aerial view of Alexandria harbour', trust: 'Container ship arriving at a terminal', expertise: 'Vessel alongside at a container terminal', team: 'Seafarer in safety harness on deck', lng: 'Seafarer in safety harness on deck', help: 'Ship under way at sea', surveys: 'Crew working on the deck of an offshore vessel', claims: 'Rescue boat returning to harbour' };
 /* Videos: poster shows instantly; the clip streams in after. The homepage hero has a lighter file for phones. Clips below the fold load only when scrolled to. */
-const vid = (name, cls = '', lazy = false) => `<video class="${cls}" data-v="${name}"${lazy ? ' data-lazy preload="none"' : ' autoplay preload="metadata"'} muted loop playsinline disablepictureinpicture poster="/assets/v/${name}.jpg" aria-label="${VIDS[name]}">${name === 'home' ? '<source src="/assets/v/home-m.mp4" type="video/mp4" media="(max-width:760px)">' : ''}<source src="/assets/v/${name}.mp4" type="video/mp4"></video>`;
+const vid = (name, cls = '', lazy = false) => `<video class="${cls}" data-v="${name}"${lazy ? ' data-lazy preload="none"' : ' autoplay preload="metadata"'} muted loop playsinline disablepictureinpicture poster="/assets/v/${name}.jpg" aria-label="${VIDS[name]}">${has(`media/v/${name}-m.mp4`) ? `<source src="/assets/v/${name}-m.mp4" type="video/mp4" media="(max-width:760px)">` : ''}<source src="/assets/v/${name}.mp4" type="video/mp4"></video>`;
 const pageHead = (kicker, title, tagline, v = 'about') => `<section class="ph ph-v">${vid(v, 'ph-video')}<div class="ph-veil"></div>
 <div class="wrap"><p class="kicker">${esc(kicker)}</p><h1 class="split">${esc(title)}</h1>${tagline ? `<p class="tagline">${esc(tagline)}</p>` : ''}</div>${wave('ph-swell')}</section>`;
 
-const has = f => fs.existsSync(f);
 /* Service media: drop media/v/svc-<slug>.mp4 (+ .jpg poster) to replace the stand-in clip for that service. */
 const SVC_FALLBACK = { claims: 'claims', 'crew-medical-repatriation': 'help', legal: 'trust', surveys: 'surveys', 'marine-insurance-brokerage': 'expertise', 'marine-consultancy': 'lng' };
 const svcV = s => has(`media/v/svc-${s.slug}.mp4`) ? `svc-${s.slug}` : SVC_FALLBACK[s.slug];
