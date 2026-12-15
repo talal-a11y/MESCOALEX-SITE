@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 8.3 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 8.4 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -166,8 +166,8 @@ ${logoRow(HOME.appointments.slice(0, 9))}${logoRow(HOME.appointments.slice(9))}<
 <section class="team-sec"><span class="rule rv"></span><div class="wrap team-grid"><div class="team-copy"><h2 class="st split">${esc(HOME.teamTitle)}</h2><div class="rv">${HOME.team.map(p => `<p>${esc(p)}</p>`).join('')}<a class="btn btn-light" href="/team/">Meet Our Team ${icon('arrow')}</a></div></div><div class="team-v rv fx-r">${vid('team', 'portrait-v')}</div></div></section>`, 'home');
 
 P('/services/', 'Services | MESCO', pageHead('MESCO', 'Services', 'Surveys • Claims • Legal • Consultancy • Crew Support', 'expertise') +
-  `<section class="sec"><div class="wrap svc-list">${SERVICES.map((s, i) => s.fixed
-    ? `<div class="svc-row rv svc-fixed" id="${s.slug}"><span class="num">${String(i + 1).padStart(2, '0')}</span>${icon(s.icon, 'svc-ic')}<div><h2>${esc(s.name)}</h2><p>${esc(s.overview)}</p></div><span></span></div>`
+  `<section class="sec"><div class="wrap svc-list">${[FIXED, ...LINKED].map((s, i) => s.fixed
+    ? `<div class="svc-row rv svc-static" id="${s.slug}"><span class="num">${String(i + 1).padStart(2, '0')}</span>${icon(s.icon, 'svc-ic')}<div><h2>${esc(s.name)}</h2><p>${esc(s.overview)}</p></div><span></span></div>`
     : `<a class="svc-row rv" href="${svcHref(s)}"><span class="num">${String(i + 1).padStart(2, '0')}</span>${icon(s.icon, 'svc-ic')}<div><h2>${esc(s.name)}</h2><p>${esc(s.overview)}</p></div>${icon('arrow', 'go')}</a>`).join('')}</div></section>`);
 
 for (const s of SERVICES.filter(x => !x.fixed)) {

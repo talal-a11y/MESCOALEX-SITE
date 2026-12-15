@@ -694,3 +694,8 @@ button.more{white-space:nowrap;flex-direction:row}button.more .ic{display:inline
 .cl img[src*="uk-club"],.cl img[src*="itic"]{height:46px}
 .cl img[src*="shipowners"]{height:50px}
 @media(max-width:700px){.cl img[src*="tt-club"],.cl img[src*="turk-pi"],.cl img[src*="american-club"]{height:52px}.cl img[src*="al-bahriah"]{height:20px;max-width:240px}.cl img[src*="uk-club"],.cl img[src*="itic"]{height:34px}.cl img[src*="shipowners"]{height:38px}}
+
+/* Services page: Marine Consultancy row (not a link) */
+.svc-static{cursor:default}
+.svc-static::before{transform:none!important;background:linear-gradient(90deg,rgba(242,179,61,.16),rgba(242,179,61,0) 70%);border-left:3px solid var(--sos)}
+.svc-static .svc-ic{background:var(--sos);color:var(--deep)}
