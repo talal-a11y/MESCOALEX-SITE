@@ -2,8 +2,7 @@
 (function () {
   var M = window.MESCO, C = M.cfg, app = document.getElementById('app'), MARK = app.dataset.mark, MARKD = app.dataset.markd, e = M.esc;
   var CATS = ['Circular', 'Loss prevention', 'News'];
-  var TEAM = [['Seif El Din El Sabbagh', 'General Manager'], ['Team member', 'Maritime lawyer'], ['Team member', 'Marine surveyor'], ['Team member', 'Claims handler'], ['Team member', 'Crew & medical assistance']];
-  var S = { view: 'login', post: null, modal: null, posts: [], subs: [], reqs: [], busy: false };
+  var S = { view: 'login', post: null, modal: null, posts: [], subs: [], reqs: [], team: [], tm: null, busy: false };
   var sess = (function () { try { return JSON.parse(localStorage.getItem('mesco_sess') || 'null'); } catch (x) { return null; } })();
   function keep(s) { sess = s; try { s ? localStorage.setItem('mesco_sess', JSON.stringify(s)) : localStorage.removeItem('mesco_sess'); } catch (x) {} }
 
@@ -34,7 +33,8 @@
       api('/rest/v1/posts?select=*&order=date.desc,created_at.desc'),
       api('/rest/v1/subscribers?select=*&order=created_at.desc'),
       api('/rest/v1/requests?select=*&order=created_at.desc'),
-    ]).then(function (r) { S.posts = r[0].map(M.map); S.subs = r[1]; S.reqs = r[2]; });
+      api('/rest/v1/team_members?select=*&order=sort.asc,created_at.asc'),
+    ]).then(function (r) { S.posts = r[0].map(M.map); S.subs = r[1]; S.reqs = r[2]; S.team = r[3]; });
   }
   var active = function () { return S.subs.filter(function (s) { return s.status === 'active'; }); };
 
@@ -52,7 +52,7 @@
     var item = function (v, label, n) { return '<button data-go="' + v + '"' + (S.view === v || (v === 'posts' && S.view === 'edit') ? ' class="on"' : '') + '>' + label + (n != null ? '<i>' + n + '</i>' : '') + '</button>'; };
     var fresh = S.reqs.filter(function (r) { return r.status === 'New'; }).length;
     return '<div class="ad"><aside class="ad-side"><div class="ad-logo">' + MARK + '<div><b>MESCO</b><span>Site admin</span></div></div>' +
-      '<nav class="ad-nav">' + item('posts', 'News &amp; circulars', S.posts.length) + item('subs', 'Subscribers', active().length) + item('team', 'Team') + item('reqs', 'Requests', fresh || S.reqs.length) + '</nav>' +
+      '<nav class="ad-nav">' + item('posts', 'News &amp; circulars', S.posts.length) + item('subs', 'Subscribers', active().length) + item('team', 'Team', S.team.length) + item('reqs', 'Requests', fresh || S.reqs.length) + '</nav>' +
       '<div class="ad-foot"><small class="ad-who">' + e(sess && sess.email) + '</small><a href="/" target="_blank">View site <span aria-hidden="true">↗</span></a><button data-act="logout">Sign out</button></div></aside><main class="ad-main">' + inner + '</main></div>' + (S.modal ? S.modal() : '');
   }
   function posts() {
@@ -85,10 +85,29 @@
       '<form class="add form" data-form="addsub"><input type="email" placeholder="Add an email address" required><button class="btn btn-primary">Add</button></form>' +
       '<div class="tbl"><div class="tr th t2"><span>Email</span><span></span></div>' + (l.length ? l.map(function (s) { return '<div class="tr t2"><span>' + e(s.email) + (s.status !== 'active' ? ' <em class="st draft">Unsubscribed</em>' : '') + ' <small style="opacity:.6">' + new Date(s.created_at).toLocaleDateString('en-GB') + '</small></span><span class="acts"><button data-act="rmsub" data-id="' + s.id + '">Remove</button></span></div>'; }).join('') : '<div class="tr t2"><span>No subscribers yet.</span></div>') + '</div>';
   }
+  var TOP = 'Leadership (top cards)';
+  function depts() { var o = []; S.team.forEach(function (p) { if (o.indexOf(p.dept || '') < 0) o.push(p.dept || ''); }); return o; }
   function teamView() {
-    return '<div class="ad-h"><div><h1>Team</h1><p>The Our Team page.</p></div></div><div class="tbl"><div class="tr th t3"><span>Name</span><span>Position</span><span></span></div>' +
-      TEAM.map(function (t) { return '<div class="tr t3"><span><b>' + e(t[0]) + '</b></span><span>' + e(t[1]) + '</span><span></span></div>'; }).join('') + '</div><p class="hint">Team editing is switched on once MESCO sends the final names, photos and positions.</p>';
+    var ds = depts();
+    return '<div class="ad-h"><div><h1>Team</h1><p>Everyone on the Our Team page. Changes show on the site straight away.</p></div><button class="btn btn-primary" data-act="tnew">+ Add person</button></div>' +
+      (ds.length ? ds.map(function (dn) {
+        var l = S.team.filter(function (p) { return (p.dept || '') === dn; });
+        return '<h3 class="tm-dept">' + e(dn || TOP) + ' <small>' + l.length + '</small></h3><div class="tbl">' + l.map(function (p, i) {
+          return '<div class="tr t3"><span class="tm-who">' + (p.photo_url ? '<img src="' + e(p.photo_url) + '" alt="">' : '') + '<b>' + e(p.name) + '</b></span><span>' + e(p.role) + '</span><span class="acts"><button data-act="tup" data-id="' + p.id + '"' + (i ? '' : ' disabled') + ' aria-label="Move up">↑</button><button data-act="tdown" data-id="' + p.id + '"' + (i < l.length - 1 ? '' : ' disabled') + ' aria-label="Move down">↓</button><button data-act="tedit" data-id="' + p.id + '">Edit</button><button data-act="tdel" data-id="' + p.id + '">Remove</button></span></div>';
+        }).join('') + '</div>';
+      }).join('') : '<p class="hint">No team members yet. Press “Add person”.</p>');
   }
+  function teamModal() {
+    var p = S.tm, ds = depts().filter(function (x) { return x; });
+    return '<div class="ov"><form class="md form" data-form="team"><button type="button" class="x" data-act="close">×</button><h2>' + (p.id ? 'Edit person' : 'Add person') + '</h2>' +
+      '<label>Full name<input id="t-name" required value="' + e(p.name) + '"></label><label>Position<input id="t-role" value="' + e(p.role) + '" placeholder="e.g. Senior Claims Handler"></label>' +
+      '<div class="f2"><label>Email<input id="t-email" type="email" value="' + e(p.email) + '"></label><label>Phone<input id="t-phone" value="' + e(p.phone) + '" placeholder="+20 …"></label></div>' +
+      '<label>Department <small>leave empty to show this person in the top row of cards</small><input id="t-dept" list="t-depts" value="' + e(p.dept) + '" placeholder="e.g. Claims"><datalist id="t-depts">' + ds.map(function (x) { return '<option value="' + e(x) + '">'; }).join('') + '</datalist></label>' +
+      '<label class="tm-photo">' + (p.photo_url ? '<img src="' + e(p.photo_url) + '" alt="">' : '<i></i>') + '<span>' + (p.photo_url ? 'Change photo' : 'Add a photo (optional)') + '<small>Square or portrait, face centred. Resized automatically.</small></span><input type="file" id="t-photo" accept="image/*" hidden></label>' +
+      (p.photo_url ? '<button type="button" class="back" data-act="tnophoto">Remove photo</button>' : '') +
+      '<div class="acts"><button type="button" class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-primary"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Saving…' : 'Save') + '</button></div></form></div>';
+  }
+  function pullTm() { var g = function (i) { var x = document.getElementById(i); return x ? x.value.trim() : null; }; if (g('t-name') === null || !S.tm) return; S.tm.name = g('t-name'); S.tm.role = g('t-role'); S.tm.email = g('t-email'); S.tm.phone = g('t-phone'); S.tm.dept = g('t-dept'); }
   function reqsView() {
     return '<div class="ad-h"><div><h1>Requests &amp; enquiries</h1><p>Every emergency request and enquiry sent from the site. The team is emailed as each one arrives.</p></div><button class="btn btn-ghost" data-act="reload">Refresh</button></div>' +
       (S.reqs.length ? S.reqs.map(function (r) {
@@ -138,6 +157,14 @@
         .then(function (r) { if (!r.length) { signout('This account is not on the MESCO staff list.'); return; } enter(); })
         .catch(function (x) { S.busy = false; render(); toast(/invalid/i.test(x.message) ? 'Email or password is incorrect.' : x.message, true); });
     }
+    if (f === 'team') {
+      pullTm(); var p = S.tm; if (!p.name) { toast('Add a name first.', true); return; }
+      var row = { name: p.name, role: p.role, email: p.email, phone: p.phone, dept: p.dept, photo_url: p.photo_url || null };
+      if (!p.id || p.dept !== p._dept) { var same = S.team.filter(function (x) { return (x.dept || '') === p.dept && x.id !== p.id; }), all = S.team.map(function (x) { return x.sort; }); row.sort = same.length ? Math.max.apply(null, same.map(function (x) { return x.sort; })) + 10 : (all.length ? Math.floor(Math.max.apply(null, all) / 100) * 100 + 110 : 10); }
+      S.busy = true; render();
+      (p.id ? api('/rest/v1/team_members?id=eq.' + p.id, { method: 'PATCH', json: row }) : api('/rest/v1/team_members', { method: 'POST', json: row }))
+        .then(loadAll).then(function () { S.busy = false; S.modal = null; S.tm = null; render(); toast('Saved. The Our Team page is updated.'); }).catch(fail);
+    }
     if (f === 'addsub') {
       var v = ev.target.querySelector('input').value.trim().toLowerCase();
       api('/rest/v1/subscribers?on_conflict=email', { method: 'POST', json: { email: v, status: 'active' }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } })
@@ -161,7 +188,7 @@
     if (a === 'send') { S.post = find(); S.modal = sendModal; render(); }
     if (a === 'save') store('draft').then(function () { render(); toast('Draft saved. Drafts are not visible on the site.'); }, fail);
     if (a === 'publish') { var nt = S.post.notify; store('published').then(function () { if (nt) { S.modal = sendModal; } else S.view = 'posts'; render(); toast('Published. It is now live on the Guidelines & News page.'); }, fail); }
-    if (a === 'close') { S.modal = null; if (S.view === 'edit') S.view = 'posts'; render(); }
+    if (a === 'close') { S.modal = null; S.tm = null; if (S.view === 'edit') S.view = 'posts'; render(); }
     if (a === 'test') sendNow(true);
     if (a === 'sendall') { if (confirm('Send this email to ' + active().length + ' subscribers now? This cannot be undone.')) sendNow(false); }
     if (a === 'rmsub') { if (confirm('Remove this subscriber?')) api('/rest/v1/subscribers?id=eq.' + id, { method: 'DELETE' }).then(loadAll).then(render).catch(fail); }
@@ -169,6 +196,16 @@
     if (a === 'img') { ev.preventDefault(); document.getElementById('f-img').click(); }
     if (a === 'nocover') { ev.preventDefault(); pull(); S.post.cover = ''; render(); }
     if (a === 'reload') loadAll().then(render).catch(fail);
+    var tfind = function () { return S.team.filter(function (p) { return p.id === id; })[0]; };
+    if (a === 'tnew') { S.tm = { id: null, name: '', role: '', email: '', phone: '', dept: '', photo_url: '', _dept: null }; S.modal = teamModal; render(); }
+    if (a === 'tedit') { S.tm = JSON.parse(JSON.stringify(tfind())); S.tm._dept = S.tm.dept; S.modal = teamModal; render(); }
+    if (a === 'tnophoto') { pullTm(); S.tm.photo_url = ''; render(); }
+    if (a === 'tdel') { var tp = tfind(); if (confirm('Remove ' + tp.name + ' from the Our Team page?')) api('/rest/v1/team_members?id=eq.' + id, { method: 'DELETE' }).then(loadAll).then(function () { render(); toast('Removed.'); }).catch(fail); }
+    if (a === 'tup' || a === 'tdown') {
+      var me = tfind(), grp = S.team.filter(function (p) { return (p.dept || '') === (me.dept || ''); }), ix = grp.indexOf(me), other = grp[ix + (a === 'tup' ? -1 : 1)]; if (!other) return;
+      var s1 = me.sort, s2 = other.sort; if (s1 === s2) s2 = s1 + (a === 'tup' ? -1 : 1);
+      Promise.all([api('/rest/v1/team_members?id=eq.' + me.id, { method: 'PATCH', json: { sort: s2 } }), api('/rest/v1/team_members?id=eq.' + other.id, { method: 'PATCH', json: { sort: s1 } })]).then(loadAll).then(render).catch(fail);
+    }
   });
   app.addEventListener('change', function (ev) {
     var t = ev.target;
@@ -176,6 +213,7 @@
     var f = t.files && t.files[0]; if (!f) return;
     if (t.id === 'f-cover') { toast('Uploading image…'); shrink(f, 1600, function (bl) { upload(bl, 'cover.jpg').then(function (u) { pull(); S.post.cover = u; render(); }).catch(fail); }); }
     if (t.id === 'f-img') { toast('Uploading image…'); shrink(f, 1400, function (bl) { upload(bl, 'image.jpg').then(function (u) { document.getElementById('f-body').focus(); document.execCommand('insertImage', false, u); pull(); preview(); }).catch(fail); }); }
+    if (t.id === 't-photo') { toast('Uploading photo…'); pullTm(); shrink(f, 900, function (bl) { upload(bl, 'team.jpg').then(function (u) { S.tm.photo_url = u; render(); }).catch(fail); }); }
     if (t.id === 'f-pdf') { if (f.size > 20e6) { toast('PDF is over 20 MB. Please compress it first.', true); return; } toast('Uploading PDF…'); upload(f, f.name).then(function (u) { pull(); S.post.pdfUrl = u; S.post.pdf = f.name; render(); toast('PDF attached.'); }).catch(fail); }
   });
   app.addEventListener('input', function (ev) { if (S.view !== 'edit') return; pull(); if (ev.target.id === 'f-sum') document.getElementById('cnt').textContent = ev.target.value.length; preview(); });

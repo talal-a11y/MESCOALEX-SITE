@@ -712,3 +712,7 @@ button.more{white-space:nowrap;flex-direction:row}button.more .ic{display:inline
 video[data-v]::-webkit-media-controls{display:none!important}
 @media(max-width:900px){.ph-v{min-height:clamp(360px,52vh,480px)}.ph-veil{background:linear-gradient(0deg,rgba(10,20,48,.86) 0%,rgba(10,20,48,.5) 52%,rgba(10,20,48,.2) 100%)}}
 @media(min-width:1800px){.ph-v{min-height:660px}}
+
+/* Team photos (optional, uploaded in admin) */
+.mono-photo{background-size:cover;background-position:center top;color:transparent}
+.ld .mono-photo{width:88px;height:88px}.pr .mono-photo{width:52px;height:52px}

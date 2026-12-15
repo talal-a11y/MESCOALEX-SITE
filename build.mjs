@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 9.1 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 9.2 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -189,7 +189,7 @@ const leaderCard = (p, i) => `<article class="ld rv" style="--d:${i * .1}s"><spa
 const personRow = (p, d) => `<li class="pr rv"><span class="mono">${initials(p[0])}</span><div class="pr-n"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div><div class="pr-c">${mail(p[2])}${tel(p[3])}</div></li>`;
 P('/team/', 'Our Team | MESCO', pageHead('Meet Our Team', TEAM_PAGE.title, TEAM_PAGE.tagline, 'lng') +
   `<section class="sec team-dir"><div class="wrap"><div class="td-intro"><p class="lead">${esc(TEAM_PAGE.intro[0])}</p><p>${esc(TEAM_PAGE.intro[1])}</p></div>
-${TEAM.map(g => g.dept ? `<section class="dept"><h2 class="dept-h rv">${esc(g.dept)}</h2><ul class="people">${g.people.map(p => personRow(p, g.dept)).join('')}</ul></section>` : `<div class="leaders">${g.people.map(leaderCard).join('')}</div>`).join('')}</div></section>`);
+<div id="team-live">${TEAM.map(g => g.dept ? `<section class="dept"><h2 class="dept-h rv">${esc(g.dept)}</h2><ul class="people">${g.people.map(p => personRow(p, g.dept)).join('')}</ul></section>` : `<div class="leaders">${g.people.map(leaderCard).join('')}</div>`).join('')}</div></div></section>`);
 
 P('/news/', 'News | MESCO', pageHead('Resources', 'Guidelines & News', '', 'trust') +
   `<section class="sec"><div class="wrap two"><div><div class="filters" id="filters"><button class="on" data-c="">All</button>${CATS.map(c => `<button data-c="${esc(c)}">${esc(c === 'Circular' ? 'Circulars' : c)}</button>`).join('')}</div><div class="log" data-posts="all"></div></div>

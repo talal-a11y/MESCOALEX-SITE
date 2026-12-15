@@ -197,6 +197,24 @@
         .catch(function (x) { ok.hidden = false; ok.classList.add('err'); ok.textContent = x.message; })
         .then(function () { busy(req, false); ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     };
+    // Team page: read the live team from the database (edited in /admin/). The built-in list stays as the fallback.
+    var tl = $('#team-live');
+    if (tl && M.cfg.url) {
+      fetch(M.cfg.url + '/rest/v1/team_members?select=*&order=sort.asc,created_at.asc', { headers: { apikey: M.cfg.key, Authorization: 'Bearer ' + M.cfg.key } })
+        .then(function (r) { if (!r.ok) throw r; return r.json(); })
+        .then(function (rows) {
+          if (!rows.length) return;
+          var ini = function (n) { var w = n.trim().split(/\s+/); return ((w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); };
+          var face = function (p) { return p.photo_url ? '<span class="mono mono-photo" style="background-image:url(' + M.esc(p.photo_url) + ')"></span>' : '<span class="mono">' + M.esc(ini(p.name)) + '</span>'; };
+          var links = function (p) { return (p.email ? '<a href="mailto:' + M.esc(p.email) + '">' + M.esc(p.email) + '</a>' : '') + (p.phone ? '<a href="tel:' + p.phone.replace(/[^+\d]/g, '') + '">' + M.esc(p.phone) + '</a>' : ''); };
+          var groups = [], by = {};
+          rows.forEach(function (p) { var d = p.dept || ''; if (!by[d]) { by[d] = []; groups.push(d); } by[d].push(p); });
+          tl.innerHTML = groups.map(function (d) {
+            return d ? '<section class="dept"><h2 class="dept-h">' + M.esc(d) + '</h2><ul class="people">' + by[d].map(function (p) { return '<li class="pr">' + face(p) + '<div class="pr-n"><h3>' + M.esc(p.name) + '</h3><p>' + M.esc(p.role) + '</p></div><div class="pr-c">' + links(p) + '</div></li>'; }).join('') + '</ul></section>'
+              : '<div class="leaders">' + by[d].map(function (p) { return '<article class="ld">' + face(p) + '<h3>' + M.esc(p.name) + '</h3><p class="ld-r">' + M.esc(p.role) + '</p><div class="ld-c">' + links(p) + '</div></article>'; }).join('') + '</div>';
+          }).join('');
+        }).catch(function () {});
+    }
     var dlg = $('#tmd');
     if (dlg) {
       $$('.tm').forEach(function (b) { b.onclick = function () { var d = b.dataset; $('h2', dlg).textContent = d.n; $('.role', dlg).textContent = d.r; $('.dlg-d', dlg).textContent = d.d; $('.mono', dlg).textContent = d.i; var em = $('.dlg-em', dlg), ph = $('.dlg-ph', dlg); em.href = 'mailto:' + d.e; $('span', em).textContent = d.e; ph.href = 'tel:' + d.p.replace(/[^+\d]/g, ''); $('span', ph).textContent = d.p; dlg.showModal(); }; });

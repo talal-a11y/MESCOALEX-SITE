@@ -89,3 +89,13 @@ em.st{font-style:normal;font-weight:600;font-size:.8rem;padding:.2em .7em;border
   .md{padding:22px 16px}.md .acts{flex-direction:column}.md .acts .btn{width:100%;justify-content:center}
   .toast{bottom:16px}
 }
+
+/* Team editor */
+.tm-dept{margin:26px 0 10px;font-size:1.050rem}.tm-dept small{font-weight:500;opacity:.55;margin-left:6px}
+.tm-who{display:flex;align-items:center;gap:10px}.tm-who img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}
+.tr .acts button[disabled]{opacity:.3;cursor:default}
+form.md{display:block}
+.tm-photo{display:flex!important;flex-direction:row!important;align-items:center;gap:14px;padding:12px 14px;border:1px dashed #C3CFE2;border-radius:10px;cursor:pointer}
+.tm-photo img,.tm-photo i{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#E4EAF4;flex:none;display:block}
+.tm-photo span{display:block;font-weight:600}.tm-photo small{display:block;font-weight:400;opacity:.65}
+@media(min-width:901px){.tr.t3{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto}.tr.t3 .acts{flex-wrap:nowrap}}
