@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 8.5 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 9 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -119,8 +119,9 @@ const block = ([t, v, h]) => ({
   cta: () => `<a class="btn btn-sos" href="${h || '/request-assistance/'}">${esc(v)} ${icon('arrow')}</a>`,
 }[t]());
 const soundings = () => { let s = ''; for (let i = 0; i < 16; i++) s += `<text x="${r1(560 + rnd(i + 70) * 860)}" y="${r1(30 + rnd(i + 90) * 250)}">${Math.floor(8 + rnd(i + 40) * 30)}</text>`; return s; };
-const VIDS = { home: 'Port of Alexandria', about: 'Port of Alexandria', trust: 'Suez Canal', expertise: 'Vessels and tankers', team: 'LNG tanker, aerial', lng: 'LNG tanker, aerial', help: 'Ship under way, drone view', surveys: 'Aerial view over a ship\'s bow', claims: 'Vessel assisted by a tug' };
-const vid = (name, cls = '') => `<video class="${cls}" data-v="${name}" autoplay muted loop playsinline preload="metadata" poster="/assets/v/${name}.jpg" aria-label="${VIDS[name]}"><source src="/assets/v/${name}.mp4" type="video/mp4"></video>`;
+const VIDS = { home: 'Aerial view of Alexandria harbour', about: 'Aerial view of Alexandria harbour', trust: 'Container ship arriving at a terminal', expertise: 'Vessel alongside at a container terminal', team: 'Seafarer in safety harness on deck', lng: 'Seafarer in safety harness on deck', help: 'Ship under way at sea', surveys: 'Crew working on the deck of an offshore vessel', claims: 'Rescue boat returning to harbour' };
+/* Videos: poster shows instantly; the clip streams in after. The homepage hero has a lighter file for phones. Clips below the fold load only when scrolled to. */
+const vid = (name, cls = '', lazy = false) => `<video class="${cls}" data-v="${name}"${lazy ? ' data-lazy preload="none"' : ' autoplay preload="metadata"'} muted loop playsinline disablepictureinpicture poster="/assets/v/${name}.jpg" aria-label="${VIDS[name]}">${name === 'home' ? '<source src="/assets/v/home-m.mp4" type="video/mp4" media="(max-width:760px)">' : ''}<source src="/assets/v/${name}.mp4" type="video/mp4"></video>`;
 const pageHead = (kicker, title, tagline, v = 'about') => `<section class="ph ph-v">${vid(v, 'ph-video')}<div class="ph-veil"></div>
 <div class="wrap"><p class="kicker">${esc(kicker)}</p><h1 class="split">${esc(title)}</h1>${tagline ? `<p class="tagline">${esc(tagline)}</p>` : ''}</div>${wave('ph-swell')}</section>`;
 
@@ -128,7 +129,7 @@ const has = f => fs.existsSync(f);
 /* Service media: drop media/v/svc-<slug>.mp4 (+ .jpg poster) to replace the stand-in clip for that service. */
 const SVC_FALLBACK = { claims: 'claims', 'crew-medical-repatriation': 'help', legal: 'trust', surveys: 'surveys', 'marine-insurance-brokerage': 'expertise', 'marine-consultancy': 'lng' };
 const svcV = s => has(`media/v/svc-${s.slug}.mp4`) ? `svc-${s.slug}` : SVC_FALLBACK[s.slug];
-for (const s of SERVICES) VIDS[`svc-${s.slug}`] = s.name;
+Object.assign(VIDS, { 'svc-crew-medical-repatriation': 'Crew member on deck and a lifeboat drill', 'svc-legal': 'Legal documents and a statue of Justice', 'svc-marine-insurance-brokerage': 'Container ship assisted by tugs in port' });
 /* Hero: media/v/home-port.mp4 (Port of Alexandria) is offered as option B at /?hero=port once supplied. */
 
 const INCIDENTS = ['Casualty', 'Cargo', 'Crew / medical', 'Pollution', 'Legal', 'Other'];
@@ -163,7 +164,7 @@ P('/', HOME.seoTitle, `
   : `<a class="c5 rv fx-flip" style="--d:${i * .08}s" href="${svcHref(s)}"><span class="c5-glow"></span>${icon(s.icon, 'svc-ic')}<h3>${esc(s.name)}</h3><p>${esc(s.overview)}</p><span class="more">View service ${icon('arrow')}</span></a>`).join('')}</div></div></section>
 <section class="trust"><span class="rule rv"></span><div class="wrap trust-head"><h2 class="st split">${esc(HOME.trustedTitle)}</h2></div>
 ${logoRow(HOME.appointments.slice(0, 9))}${logoRow(HOME.appointments.slice(9))}</section>
-<section class="team-sec"><span class="rule rv"></span><div class="wrap team-grid"><div class="team-copy"><h2 class="st split">${esc(HOME.teamTitle)}</h2><div class="rv">${HOME.team.map(p => `<p>${esc(p)}</p>`).join('')}<a class="btn btn-light" href="/team/">Meet Our Team ${icon('arrow')}</a></div></div><div class="team-v rv fx-r">${vid('team', 'portrait-v')}</div></div></section>`, 'home');
+<section class="team-sec"><span class="rule rv"></span><div class="wrap team-grid"><div class="team-copy"><h2 class="st split">${esc(HOME.teamTitle)}</h2><div class="rv">${HOME.team.map(p => `<p>${esc(p)}</p>`).join('')}<a class="btn btn-light" href="/team/">Meet Our Team ${icon('arrow')}</a></div></div><div class="team-v rv fx-r">${vid('team', 'portrait-v', true)}</div></div></section>`, 'home');
 
 P('/services/', 'Services | MESCO', pageHead('MESCO', 'Services', 'Surveys • Claims • Legal • Consultancy • Crew Support', 'expertise') +
   `<section class="sec"><div class="wrap svc-list">${[FIXED, ...LINKED].map((s, i) => s.fixed

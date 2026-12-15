@@ -65,13 +65,21 @@
       window.__blobs = window.__blobs || {};
       vids.forEach(function (v) {
         var n = v.dataset.v;
+        if (red) { v.removeAttribute('autoplay'); v.pause(); return; }
         var go = function () { v.muted = true; v.setAttribute('muted', ''); v.play().catch(function () {}); };
         if (window.MESCO_VIDEOS && window.MESCO_VIDEOS[n]) {
           if (window.__blobs[n]) { v.src = window.__blobs[n]; go(); }
           else fetch(window.MESCO_VIDEOS[n]).then(function (r) { return r.blob(); }).then(function (b) { window.__blobs[n] = URL.createObjectURL(b); v.src = window.__blobs[n]; go(); });
+        } else if (v.hasAttribute('data-lazy')) {
+          if (!('IntersectionObserver' in window)) { v.preload = 'auto'; go(); }
         } else go();
       });
-      var kick = function () { vids.forEach(function (v) { v.play().catch(function () {}); }); };
+      // Play only what is on screen: saves data and battery, and starts below-the-fold clips when reached.
+      if (!red && !window.MESCO_VIDEOS && 'IntersectionObserver' in window) {
+        var vio = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else if (!v.paused) v.pause(); }); }, { rootMargin: '200px 0px' });
+        vids.forEach(function (v) { vio.observe(v); });
+      }
+      var kick = function () { vids.forEach(function (v) { if (!v.hasAttribute('data-lazy')) v.play().catch(function () {}); }); };
       addEventListener('touchstart', kick, { once: true, passive: true }); addEventListener('scroll', kick, { once: true, passive: true });
     }
     // typing headline

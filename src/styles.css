@@ -703,3 +703,12 @@ button.more{white-space:nowrap;flex-direction:row}button.more .ic{display:inline
 /* Team rows without the profile button */
 .pr{grid-template-columns:52px minmax(0,1fr) minmax(0,1.2fr)}
 @media(max-width:980px){.pr{grid-template-columns:52px minmax(0,1fr)}}
+
+/* ---- Draft 9: new footage; page headers show more of it ---- */
+.ph-v{min-height:clamp(440px,58vh,640px)}
+.ph-veil{background:linear-gradient(90deg,rgba(10,20,48,.84) 0%,rgba(10,20,48,.5) 42%,rgba(10,20,48,.14) 72%,rgba(10,20,48,.06) 100%),linear-gradient(0deg,rgba(10,20,48,.62),rgba(10,20,48,0) 46%),linear-gradient(180deg,rgba(10,20,48,.45),rgba(10,20,48,0) 26%)}
+.ph-v h1,.ph-v .kicker,.ph-v .tagline{text-shadow:0 2px 22px rgba(8,16,40,.55)}
+.ph-video,.hero-art,.portrait-v{background:var(--deep) center/cover no-repeat}
+video[data-v]::-webkit-media-controls{display:none!important}
+@media(max-width:900px){.ph-v{min-height:clamp(360px,52vh,480px)}.ph-veil{background:linear-gradient(0deg,rgba(10,20,48,.86) 0%,rgba(10,20,48,.5) 52%,rgba(10,20,48,.2) 100%)}}
+@media(min-width:1800px){.ph-v{min-height:660px}}
