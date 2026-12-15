@@ -708,7 +708,6 @@ button.more{white-space:nowrap;flex-direction:row}button.more .ic{display:inline
 .ph-v{min-height:clamp(440px,58vh,640px)}
 .ph-veil{background:linear-gradient(90deg,rgba(10,20,48,.84) 0%,rgba(10,20,48,.5) 42%,rgba(10,20,48,.14) 72%,rgba(10,20,48,.06) 100%),linear-gradient(0deg,rgba(10,20,48,.62),rgba(10,20,48,0) 46%),linear-gradient(180deg,rgba(10,20,48,.45),rgba(10,20,48,0) 26%)}
 .ph-v h1,.ph-v .kicker,.ph-v .tagline{text-shadow:0 2px 22px rgba(8,16,40,.55)}
-.ph-video,.hero-art,.portrait-v{background:var(--deep) center/cover no-repeat}
 video[data-v]::-webkit-media-controls{display:none!important}
 @media(max-width:900px){.ph-v{min-height:clamp(360px,52vh,480px)}.ph-veil{background:linear-gradient(0deg,rgba(10,20,48,.86) 0%,rgba(10,20,48,.5) 52%,rgba(10,20,48,.2) 100%)}}
 @media(min-width:1800px){.ph-v{min-height:660px}}
@@ -716,3 +715,74 @@ video[data-v]::-webkit-media-controls{display:none!important}
 /* Team photos (optional, uploaded in admin) */
 .mono-photo{background-size:cover;background-position:center top;color:transparent}
 .ld .mono-photo{width:88px;height:88px}.pr .mono-photo{width:52px;height:52px}
+
+/* ================= Draft 10: seamless media + phone pass ================= */
+/* Media box: still first, clip fades in once it is playing */
+.vbox{display:block;overflow:hidden;background:var(--deep)}
+.vbox>img,.vbox>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vbox>video{opacity:0;transition:opacity .9s ease}.vbox>video.on{opacity:1}
+.vbox.portrait-v{position:absolute;inset:0;width:auto;height:auto}
+.vbox.xf>img:nth-child(2){animation:xf 14s ease-in-out infinite}
+@keyframes xf{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.vbox.xf>img:nth-child(2){animation:none;opacity:0}}
+
+/* ---- Menu panel (tablet + phone): dark, readable, scrollable ---- */
+@media(max-width:1180px){
+  .nav{top:var(--hdh,72px);background:#0C1838;border-bottom:0;padding:10px 20px 28px;max-height:calc(100dvh - var(--hdh,72px));overflow-y:auto;overscroll-behavior:contain;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+  .nav>a,.dd>a{display:block;color:#fff;font-size:1.200rem;font-weight:650;padding:.95em .2em;border-bottom:1px solid rgba(156,196,236,.16)}
+  .nav>a::after,.dd>a::after{display:none}
+  .nav a[aria-current]{color:var(--sos)}
+  .dd-menu{background:none;padding:4px 0 10px 0;border-bottom:1px solid rgba(156,196,236,.16)}
+  .dd-menu a{color:#C9D8EC;font-size:1.050rem;font-weight:500;padding:.7em .2em .7em 1.100em;border-left:2px solid rgba(156,196,236,.25)}
+  .dd-menu a::before{display:none}.dd-menu a:hover{background:none;padding-left:1.100em;color:#fff}
+  .burger{position:relative;z-index:2}.burger span{transition:transform .3s var(--ease),opacity .2s}
+  .burger.x span:nth-child(1){transform:translateY(7px) rotate(45deg)}.burger.x span:nth-child(2){opacity:0}.burger.x span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  html.nav-open{overflow:hidden}
+}
+
+/* ---- Phone + small tablet ---- */
+@media(max-width:900px){
+  /* header: logo always in place, no flying logo */
+  .home .hd .logo img{visibility:visible!important}
+  #flylogo{display:none!important}
+  .hero-logo-slot{display:none}
+  .hd-in{height:var(--hdh)}.hd .logo img{height:38px}
+
+  /* hero: footage on top, text anchored at the bottom on a solid fade; one emergency button only (the bar at the bottom) */
+  .home .hero{height:auto;min-height:max(560px,calc(100svh - var(--hdh) - 58px));display:flex}.hero-txt{padding-top:220px!important}
+  .hero-veil{background:linear-gradient(0deg,rgba(10,20,48,.98) 0%,rgba(10,20,48,.94) 34%,rgba(10,20,48,.55) 58%,rgba(10,20,48,.12) 82%,rgba(10,20,48,.3) 100%)}
+  .hero-txt{padding:0 0 34px;width:min(100% - 40px,640px)}
+  .hero-txt h1{font-size:clamp(1.900rem,7.800vw,2.700rem);line-height:1.08;letter-spacing:-.025em}
+  .hero-txt .lead{font-size:.98rem;line-height:1.55;margin-top:14px;color:#D2DEF0}
+  .hero-txt .btns{margin-top:22px;gap:0}
+  .hero-txt .btn-sos{display:none}
+  .hero-txt .btn-ghost-l{width:100%;justify-content:center}
+
+  /* numbers: no ruler marks, tighter cells */
+  .nums-in>div::before{display:none}
+  .nums-in>div{padding:28px 20px 26px;border-left:0;border-top:1px solid rgba(156,196,236,.16)}
+  .nums-in>div:nth-child(odd){border-right:1px solid rgba(156,196,236,.16)}
+  .nums b{font-size:clamp(1.700rem,7vw,2.400rem);line-height:1}.nums span{font-size:.95rem;margin-top:8px}
+
+  /* trusted by: a still grid of all 18 logos instead of a moving strip */
+  .trust{padding:72px 0 80px}
+  .trust .trust-head{margin-bottom:34px}
+  .trust .mq-logos{mask-image:none;-webkit-mask-image:none;border-top:0;border-bottom:0!important;width:min(100% - 32px,640px);margin:0 auto}
+  .trust .mq-logos .mq-in{animation:none;width:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0;transform:none!important}
+  .cl.dup{display:none}
+  .cl{height:86px;padding:0 12px;border-right:1px solid rgba(255,255,255,.2);border-bottom:1px solid rgba(255,255,255,.2)}
+  .trust .mq-logos:first-of-type .cl{border-top:0}
+  .cl:nth-child(3n){border-right:0}
+  .trust .mq-logos:last-of-type .cl:nth-child(n+7){border-bottom:0}
+  .cl img,.cl img[src]{height:auto!important;width:auto;max-height:34px;max-width:min(100%,104px);object-fit:contain}
+  .cl img[src*="msig"],.cl img[src*="steamship"],.cl img[src*="london-pi"],.cl img[src*="northstandard"],.cl img[src*="tt-club"],.cl img[src*="turk-pi"],.cl img[src*="american-club"],.cl img[src*="british-marine"]{max-height:50px}
+  .cl img[src*="al-bahriah"],.cl img[src*="japan-pi"]{max-height:22px;max-width:100%}
+
+  /* page headers */
+  .ph-v{min-height:clamp(320px,46vh,420px);padding-bottom:64px}
+  .ph h1{font-size:clamp(1.900rem,8vw,2.600rem)}
+}
+@media(max-width:640px){.nums-in{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.nums-in{grid-template-columns:1fr}.nums-in>div:nth-child(odd){border-right:0}}
+@media(max-width:900px){.home .hero{flex-direction:column;justify-content:flex-end;align-items:stretch}.hero-txt{margin:0 auto}}
+@media(max-width:900px){.trust .trust-head h2{font-size:clamp(1.500rem,6.400vw,2.100rem);max-width:none;flex:0 1 auto}.trust .trust-head{gap:14px}.trust .trust-head::before,.trust .trust-head::after{flex:1 1 16px}}

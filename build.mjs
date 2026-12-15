@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 9.2 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 10 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -121,14 +121,18 @@ const block = ([t, v, h]) => ({
 const soundings = () => { let s = ''; for (let i = 0; i < 16; i++) s += `<text x="${r1(560 + rnd(i + 70) * 860)}" y="${r1(30 + rnd(i + 90) * 250)}">${Math.floor(8 + rnd(i + 40) * 30)}</text>`; return s; };
 const has = f => fs.existsSync(f);
 const VIDS = { home: 'Aerial view of Alexandria harbour', about: 'Aerial view of Alexandria harbour', trust: 'Container ship arriving at a terminal', expertise: 'Vessel alongside at a container terminal', team: 'Seafarer in safety harness on deck', lng: 'Seafarer in safety harness on deck', help: 'Ship under way at sea', surveys: 'Crew working on the deck of an offshore vessel', claims: 'Rescue boat returning to harbour' };
-/* Videos: poster shows instantly; the clip streams in after. The homepage hero has a lighter file for phones. Clips below the fold load only when scrolled to. */
-const vid = (name, cls = '', lazy = false) => `<video class="${cls}" data-v="${name}"${lazy ? ' data-lazy preload="none"' : ' autoplay preload="metadata"'} muted loop playsinline disablepictureinpicture poster="/assets/v/${name}.jpg" aria-label="${VIDS[name]}">${has(`media/v/${name}-m.mp4`) ? `<source src="/assets/v/${name}-m.mp4" type="video/mp4" media="(max-width:760px)">` : ''}<source src="/assets/v/${name}.mp4" type="video/mp4"></video>`;
+/* Media box: a small still paints at once (phone and desktop sizes); the clip loads behind it and fades in when it is actually playing,
+   so there is never a blank or half-loaded frame. Phones get lighter clips. Clips below the fold load only when scrolled to. */
+const still = (name, eager) => `<img class="vposter" src="/assets/v/${name}.jpg"${has(`media/v/${name}-m.jpg`) ? ` srcset="/assets/v/${name}-m.jpg 800w, /assets/v/${name}.jpg 1600w" sizes="100vw"` : ''} alt="" ${eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}>`;
+const vid = (name, cls = '', lazy = false) => name === 'svc-crew-medical-repatriation'
+  ? `<span class="vbox xf ${cls}" role="img" aria-label="${VIDS[name]}">${['a', 'b'].map((x, i) => `<img class="vposter" src="/assets/v/crew-${x}.jpg" srcset="/assets/v/crew-${x}-m.jpg 800w, /assets/v/crew-${x}.jpg 1600w" sizes="100vw" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</span>`
+  : `<span class="vbox ${cls}">${still(name, !lazy)}<video data-v="${name}"${lazy ? ' data-lazy preload="none"' : ' autoplay preload="auto"'} muted loop playsinline disablepictureinpicture aria-label="${VIDS[name]}">${has(`media/v/${name}-m.mp4`) ? `<source src="/assets/v/${name}-m.mp4" type="video/mp4" media="(max-width:760px)">` : ''}<source src="/assets/v/${name}.mp4" type="video/mp4"></video></span>`;
 const pageHead = (kicker, title, tagline, v = 'about') => `<section class="ph ph-v">${vid(v, 'ph-video')}<div class="ph-veil"></div>
 <div class="wrap"><p class="kicker">${esc(kicker)}</p><h1 class="split">${esc(title)}</h1>${tagline ? `<p class="tagline">${esc(tagline)}</p>` : ''}</div>${wave('ph-swell')}</section>`;
 
 /* Service media: drop media/v/svc-<slug>.mp4 (+ .jpg poster) to replace the stand-in clip for that service. */
 const SVC_FALLBACK = { claims: 'claims', 'crew-medical-repatriation': 'help', legal: 'trust', surveys: 'surveys', 'marine-insurance-brokerage': 'expertise', 'marine-consultancy': 'lng' };
-const svcV = s => has(`media/v/svc-${s.slug}.mp4`) ? `svc-${s.slug}` : SVC_FALLBACK[s.slug];
+const svcV = s => (has(`media/v/svc-${s.slug}.mp4`) || s.slug === 'crew-medical-repatriation') ? `svc-${s.slug}` : SVC_FALLBACK[s.slug];
 Object.assign(VIDS, { 'svc-crew-medical-repatriation': 'Crew member on deck and a lifeboat drill', 'svc-legal': 'Legal documents and a statue of Justice', 'svc-marine-insurance-brokerage': 'Container ship assisted by tugs in port' });
 /* Hero: media/v/home-port.mp4 (Port of Alexandria) is offered as option B at /?hero=port once supplied. */
 
@@ -150,12 +154,12 @@ const P = (route, title, body, cls = '') => { pages[route] = { title, body, cls 
 const CLUB_SRC = 'https://vxyfumdmikkuzarbetga.supabase.co/storage/v1/object/public/media/clubs/';
 const clubLogo = ([n, f, x]) => { const loc = ['svg', 'png'].find(e => has(`media/clubs/${f}.${e}`)); const src = loc ? `/assets/clubs/${f}.${loc}` : x ? `${CLUB_SRC}${f}.${x}` : '';
   return src ? `<span class="cl"><img src="${src}" alt="${esc(n)}" loading="lazy"></span>` : `<span class="cl cl-name">${esc(n)}</span>`; };
-const logoRow = a => `<div class="mq mq-logos"><div class="mq-in">${a.map(clubLogo).join('')}${a.map(clubLogo).join('').replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"')}</div></div>`;
+const logoRow = a => `<div class="mq mq-logos"><div class="mq-in">${a.map(clubLogo).join('')}${a.map(clubLogo).join('').replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"').replace(/class="cl/g, 'class="cl dup')}</div></div>`;
 
 const NUMS = [["<em class=\"cnt\" data-count=\"65\">65</em>+ Years", "Of maritime excellence"], ["24/7", "Emergency response, 365 days a year"], ["Nationwide Coverage", "Across all Egyptian ports"], ["One Trusted Partner", "Surveys, claims, legal, consultancy and crew support under one roof"]];
 const LINKED = SERVICES.filter(s => !s.fixed), FIXED = SERVICES.find(s => s.fixed);
 P('/', HOME.seoTitle, `
-<section class="hero">${vid('home', 'hero-art')}${has('media/v/home-port.mp4') ? vid('home-port', 'hero-art hero-alt') : ''}<div class="hero-veil"></div>
+<section class="hero">${vid('home', 'hero-art')}<div class="hero-veil"></div>
 <div class="wrap hero-txt"><span class="hero-logo-slot"><img class="hero-logo" src="/assets/logo-white.png" alt="" width="1400" height="395"></span><h1 class="type" aria-label="Over 65 years of expertise on the ground, on board, and at sea.">Over 65 years of expertise<br>on the ground, on board,<br>and at sea.</h1><p class="lead rv">${esc(HOME.intro)}</p>
 <div class="btns rv"><a class="btn btn-sos" href="/request-assistance/"><span class="beacon"></span>24/7 Emergency Response</a><a class="btn btn-ghost-l" href="/services/">Our Expertise ${icon('arrow')}</a></div></div></section>
 <section class="nums"><div class="nums-in">${NUMS.map(([a, b], i) => `<div class="rv fx-l" style="--d:${i * .05}s"><b class="num">${a}</b><span>${esc(b)}</span></div>`).join('')}</div></section>

@@ -7,7 +7,12 @@
   function param(k) { return new URLSearchParams(route.q).get(k); }
 
   var burger = $('.burger'), nav = $('#nav');
-  if (burger) burger.onclick = function () { var o = nav.classList.toggle('open'); burger.setAttribute('aria-expanded', o); };
+  if (burger) {
+    var setNav = function (o) { nav.classList.toggle('open', o); burger.classList.toggle('x', o); burger.setAttribute('aria-expanded', o); document.documentElement.classList.toggle('nav-open', o); };
+    burger.onclick = function () { setNav(!nav.classList.contains('open')); };
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') setNav(false); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) setNav(false); });
+  }
 
   function row(p) {
     var d = new Date(p.date + 'T00:00');
@@ -66,6 +71,8 @@
       vids.forEach(function (v) {
         var n = v.dataset.v;
         if (red) { v.removeAttribute('autoplay'); v.pause(); return; }
+        var on = function () { if (v.currentTime > 0.05 && !v.paused) { v.classList.add('on'); v.removeEventListener('timeupdate', on); } };
+        v.addEventListener('timeupdate', on);
         var go = function () { v.muted = true; v.setAttribute('muted', ''); v.play().catch(function () {}); };
         if (window.MESCO_VIDEOS && window.MESCO_VIDEOS[n]) {
           if (window.__blobs[n]) { v.src = window.__blobs[n]; go(); }
@@ -87,7 +94,7 @@
     if (ty && !ty.classList.contains('typed')) {
       var lines = ty.innerHTML.split(/<br\s*\/?>/i).map(function (l) { return l.replace(/<[^>]+>/g, ''); });
       ty.innerHTML = ''; ty.classList.add('typed');
-      if (red) ty.innerHTML = lines.join('<br>');
+      if (red || innerWidth <= 900) ty.innerHTML = lines.join(innerWidth <= 900 ? ' ' : '<br>');
       else {
         var cur = document.createElement('span'); cur.className = 'cur'; ty.appendChild(cur);
         var li = 0, ci = 0, node = document.createTextNode(''); ty.insertBefore(node, cur);
@@ -102,7 +109,7 @@
     // one logo: starts large in the hero and flies up into the header as you scroll
     var old = document.getElementById('flylogo'); if (old) old.remove();
     var slot = $('.hero-logo'), hdImg = $('.hd .logo img');
-    if (slot && hdImg && !red) {
+    if (slot && hdImg && !red && matchMedia('(min-width:901px)').matches) {
       var fly = hdImg.cloneNode(); fly.id = 'flylogo'; fly.removeAttribute('class'); document.body.appendChild(fly);
       var place = function () {
         var s = slot.getBoundingClientRect(), e = hdImg.getBoundingClientRect();
@@ -227,7 +234,7 @@
 
   var art0;
   addEventListener('scroll', function () {
-    var a = $('.hero-art'), t = $('.hero-txt'); if (!a || red) return;
+    var a = $('.hero-art'), t = $('.hero-txt'); if (!a || red || innerWidth <= 900) return;
     var y = scrollY; if (y > 1000) return;
     a.style.transform = 'scale(' + (1 + y * .00025).toFixed(4) + ')';
     t.style.transform = 'translateY(' + (y * .06).toFixed(1) + 'px)';
