@@ -199,13 +199,14 @@
       e.preventDefault(); if (!req.checkValidity()) { req.reportValidity(); return; }
       var fd = new FormData(req), ok = $('.form-ok', req), cb = req.querySelector('[name=cb]:checked');
       busy(req, true, 'Sending…');
-      post2('/api/request', { name: fd.get('name'), company: fd.get('company'), email: fd.get('email'), phone: fd.get('phone'), vessel: fd.get('vessel'), port: fd.get('port'), type: fd.get('type'), description: fd.get('desc'), callback: cb ? cb.value : '', kind: req.dataset.kind || 'Request', website: fd.get('website') })
+      post2('/api/request', { name: fd.get('name'), company: fd.get('company'), email: fd.get('email'), phone: fd.get('phone'), vessel: fd.get('vessel'), port: fd.get('port'), type: fd.get('type'), description: fd.get('desc'), callback: cb ? cb.value : '', kind: req.dataset.kind || 'Request', department: fd.get('department') || '', website: fd.get('website') })
         .then(function (j) { ok.hidden = false; ok.classList.remove('err'); ok.textContent = (req.dataset.kind === 'Enquiry' ? 'Enquiry received. Reference ' + j.ref + '. ' + (j.emailed ? 'A confirmation email is on its way and ' : '') + 'our team will direct it to the appropriate department.' : 'Request received. Reference ' + j.ref + '. ' + (j.emailed ? 'A confirmation email is on its way and ' : '') + 'the 24/7 team has been notified.'); req.reset(); })
         .catch(function (x) { ok.hidden = false; ok.classList.add('err'); ok.textContent = x.message; })
         .then(function () { busy(req, false); ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     };
     // Team page: read the live team from the database (edited in /admin/). The built-in list stays as the fallback.
-    var tl = $('#team-live');
+    // Three presentations for MESCO to choose from: 1 = current, 2 = contact details behind a click + WhatsApp, 3 = no personal contacts, one form per team.
+    var tl = $('#team-live'), opts = $('#team-opts');
     if (tl && M.cfg.url) {
       fetch(M.cfg.url + '/rest/v1/team_members?select=*&order=sort.asc,created_at.asc', { headers: { apikey: M.cfg.key, Authorization: 'Bearer ' + M.cfg.key } })
         .then(function (r) { if (!r.ok) throw r; return r.json(); })
@@ -213,15 +214,31 @@
           if (!rows.length) return;
           var ini = function (n) { var w = n.trim().split(/\s+/); return ((w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); };
           var face = function (p) { return p.photo_url ? '<span class="mono mono-photo" style="background-image:url(' + M.esc(p.photo_url) + ')"></span>' : '<span class="mono">' + M.esc(ini(p.name)) + '</span>'; };
-          var links = function (p) { return (p.email ? '<a href="mailto:' + M.esc(p.email) + '">' + M.esc(p.email) + '</a>' : '') + (p.phone ? '<a href="tel:' + p.phone.replace(/[^+\d]/g, '') + '">' + M.esc(p.phone) + '</a>' : ''); };
+          var digits = function (n) { return n.replace(/[^\d]/g, ''); };
+          var open1 = function (p) { return (p.email ? '<a href="mailto:' + M.esc(p.email) + '">' + M.esc(p.email) + '</a>' : '') + (p.phone ? '<a href="tel:' + p.phone.replace(/[^+\d]/g, '') + '">' + M.esc(p.phone) + '</a>' : ''); };
+          var hidden2 = function (p, i) { return '<span class="rvl">' + (p.email ? '<button type="button" data-i="' + i + '" data-k="email">Show email</button>' : '') + (p.phone ? '<button type="button" data-i="' + i + '" data-k="phone">Show number</button><a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + digits(p.phone) + '">WhatsApp</a>' : '') + '</span>'; };
+          var short = function (d) { return d.replace(/\s+(Department|Branch|Team)$/i, ''); };
+          var cta = function (d) { return '<a class="btn btn-primary team-cta" href="/contact/team/?team=' + encodeURIComponent(short(d)) + '">Contact our ' + M.esc(short(d)) + ' team</a>'; };
           var groups = [], by = {};
           rows.forEach(function (p) { var d = p.dept || ''; if (!by[d]) { by[d] = []; groups.push(d); } by[d].push(p); });
-          tl.innerHTML = groups.map(function (d) {
-            return d ? '<section class="dept"><h2 class="dept-h">' + M.esc(d) + '</h2><ul class="people">' + by[d].map(function (p) { return '<li class="pr">' + face(p) + '<div class="pr-n"><h3>' + M.esc(p.name) + '</h3><p>' + M.esc(p.role) + '</p></div><div class="pr-c">' + links(p) + '</div></li>'; }).join('') + '</ul></section>'
-              : '<div class="leaders">' + by[d].map(function (p) { return '<article class="ld">' + face(p) + '<h3>' + M.esc(p.name) + '</h3><p class="ld-r">' + M.esc(p.role) + '</p><div class="ld-c">' + links(p) + '</div></article>'; }).join('') + '</div>';
-          }).join('');
+          var draw = function (v) {
+            var links = function (p) { return v === 2 ? hidden2(p, rows.indexOf(p)) : v === 3 ? '' : open1(p); };
+            tl.className = 'tv' + v;
+            tl.innerHTML = groups.map(function (d) {
+              if (!d) return v === 3 ? '<div class="mgmt"><div><h2>Management</h2><p>For matters that need the attention of MESCO’s management.</p></div>' + cta('Management') + '</div>'
+                : '<div class="leaders">' + by[d].map(function (p) { return '<article class="ld">' + face(p) + '<h3>' + M.esc(p.name) + '</h3><p class="ld-r">' + M.esc(p.role) + '</p><div class="ld-c">' + links(p) + '</div></article>'; }).join('') + '</div>';
+              return '<section class="dept"><div class="dept-side"><h2 class="dept-h">' + M.esc(d) + '</h2>' + (v === 3 ? cta(d) : '') + '</div><ul class="people">' + by[d].map(function (p) { return '<li class="pr">' + face(p) + '<div class="pr-n"><h3>' + M.esc(p.name) + '</h3><p>' + M.esc(p.role) + '</p></div><div class="pr-c">' + links(p) + '</div></li>'; }).join('') + '</ul></section>';
+            }).join('');
+            if (opts) $$('button', opts).forEach(function (b) { b.classList.toggle('on', +b.dataset.view === v); });
+          };
+          tl.addEventListener('click', function (e) { var b = e.target.closest('.rvl button'); if (!b) return; var p = rows[+b.dataset.i], a = document.createElement('a'); if (b.dataset.k === 'email') { a.href = 'mailto:' + p.email; a.textContent = p.email; } else { a.href = 'tel:' + p.phone.replace(/[^+\d]/g, ''); a.textContent = p.phone; } b.replaceWith(a); });
+          if (opts) { opts.hidden = false; opts.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var v = +b.dataset.view; draw(v); history.replaceState(null, '', v === 1 ? location.pathname : '?view=' + v); }); }
+          draw(+param('view') === 2 ? 2 : +param('view') === 3 ? 3 : 1);
         }).catch(function () {});
     }
+    // "Contact our … team" form page
+    var cth = $('#ct-h');
+    if (cth && param('team')) { var tn = param('team').slice(0, 60); cth.textContent = 'Contact our ' + tn + ' team'; var h1 = $('.ph h1'); if (h1) h1.textContent = 'Contact our ' + tn + ' team'; $('#ct-p').textContent = 'Complete the form below and it will go straight to the ' + tn + ' team.'; var df = $('#req [name=department]'); if (df) df.value = tn; document.title = 'Contact our ' + tn + ' team | MESCO'; }
     var dlg = $('#tmd');
     if (dlg) {
       $$('.tm').forEach(function (b) { b.onclick = function () { var d = b.dataset; $('h2', dlg).textContent = d.n; $('.role', dlg).textContent = d.r; $('.dlg-d', dlg).textContent = d.d; $('.mono', dlg).textContent = d.i; var em = $('.dlg-em', dlg), ph = $('.dlg-ph', dlg); em.href = 'mailto:' + d.e; $('span', em).textContent = d.e; ph.href = 'tel:' + d.p.replace(/[^+\d]/g, ''); $('span', ph).textContent = d.p; dlg.showModal(); }; });

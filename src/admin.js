@@ -2,7 +2,7 @@
 (function () {
   var M = window.MESCO, C = M.cfg, app = document.getElementById('app'), MARK = app.dataset.mark, MARKD = app.dataset.markd, e = M.esc;
   var CATS = ['Circular', 'Loss prevention', 'News'];
-  var S = { view: 'login', post: null, modal: null, posts: [], subs: [], reqs: [], team: [], tm: null, busy: false };
+  var S = { view: 'login', post: null, modal: null, posts: [], subs: [], reqs: [], team: [], tm: null, req: null, notes: [], busy: false };
   var sess = (function () { try { return JSON.parse(localStorage.getItem('mesco_sess') || 'null'); } catch (x) { return null; } })();
   function keep(s) { sess = s; try { s ? localStorage.setItem('mesco_sess', JSON.stringify(s)) : localStorage.removeItem('mesco_sess'); } catch (x) {} }
 
@@ -48,11 +48,16 @@
       '<label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="pw" autocomplete="current-password" required></label>' +
       '<button class="btn btn-primary">' + (S.busy ? 'Signing in…' : 'Sign in') + '</button><a href="#" data-act="forgot">Forgot password?</a></form></div>';
   }
+  function resetView() {
+    return '<div class="lg"><form class="lg-card form" data-form="reset"><div class="lg-logo">' + MARKD + '<div><b>MESCO</b><span>Site admin</span></div></div><h1>Choose a new password</h1><p>At least 10 characters. You will sign in with it straight after.</p>' +
+      '<label>New password<input type="password" name="pw1" autocomplete="new-password" minlength="10" required></label><label>Repeat it<input type="password" name="pw2" autocomplete="new-password" minlength="10" required></label>' +
+      '<button class="btn btn-primary"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Saving…' : 'Save password') + '</button><a href="/admin/">Back to sign in</a></form></div>';
+  }
   function shell(inner) {
-    var item = function (v, label, n) { return '<button data-go="' + v + '"' + (S.view === v || (v === 'posts' && S.view === 'edit') ? ' class="on"' : '') + '>' + label + (n != null ? '<i>' + n + '</i>' : '') + '</button>'; };
-    var fresh = S.reqs.filter(function (r) { return r.status === 'New'; }).length;
+    var item = function (v, label, n) { return '<button data-go="' + v + '"' + (S.view === v || (v === 'posts' && S.view === 'edit') || (v === 'reqs' && S.view === 'req') ? ' class="on"' : '') + '>' + label + (n != null ? '<i>' + n + '</i>' : '') + '</button>'; };
+    var fresh = S.reqs.filter(function (r) { return r.status !== 'Resolved'; }).length;
     return '<div class="ad"><aside class="ad-side"><div class="ad-logo">' + MARK + '<div><b>MESCO</b><span>Site admin</span></div></div>' +
-      '<nav class="ad-nav">' + item('posts', 'News &amp; circulars', S.posts.length) + item('subs', 'Subscribers', active().length) + item('team', 'Team', S.team.length) + item('reqs', 'Requests', fresh || S.reqs.length) + '</nav>' +
+      '<nav class="ad-nav">' + item('posts', 'News &amp; circulars', S.posts.length) + item('subs', 'Subscribers', active().length) + item('team', 'Team', S.team.length) + item('reqs', 'Requests', fresh) + '</nav>' +
       '<div class="ad-foot"><small class="ad-who">' + e(sess && sess.email) + '</small><a href="/" target="_blank">View site <span aria-hidden="true">↗</span></a><button data-act="logout">Sign out</button></div></aside><main class="ad-main">' + inner + '</main></div>' + (S.modal ? S.modal() : '');
   }
   function posts() {
@@ -108,13 +113,26 @@
       '<div class="acts"><button type="button" class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-primary"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Saving…' : 'Save') + '</button></div></form></div>';
   }
   function pullTm() { var g = function (i) { var x = document.getElementById(i); return x ? x.value.trim() : null; }; if (g('t-name') === null || !S.tm) return; S.tm.name = g('t-name'); S.tm.role = g('t-role'); S.tm.email = g('t-email'); S.tm.phone = g('t-phone'); S.tm.dept = g('t-dept'); }
+  var when = function (t) { return new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+  var stTag = function (r) { return '<em class="st ' + (r.status === 'Resolved' ? 'published' : 'open') + '">' + e(r.status) + '</em>'; };
   function reqsView() {
-    return '<div class="ad-h"><div><h1>Requests &amp; enquiries</h1><p>Every emergency request and enquiry sent from the site. The team is emailed as each one arrives.</p></div><button class="btn btn-ghost" data-act="reload">Refresh</button></div>' +
-      (S.reqs.length ? S.reqs.map(function (r) {
-        return '<details class="card" style="margin-bottom:10px;padding:14px 18px"><summary style="cursor:pointer;display:flex;gap:16px;flex-wrap:wrap;align-items:center"><b>' + e(r.ref) + '</b><em class="st ' + (r.kind === 'Enquiry' ? 'draft' : 'published') + '">' + e(r.kind || 'Request') + '</em><span>' + e(r.name) + (r.company ? ' · ' + e(r.company) : '') + '</span><span>' + e(r.type) + '</span><span>' + e(r.port) + '</span><small style="opacity:.6">' + new Date(r.created_at).toLocaleString('en-GB') + '</small><select data-req="' + r.id + '" style="margin-left:auto">' + ['New', 'In hand', 'Closed'].map(function (s) { return '<option' + (r.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></summary>' +
-          '<p style="margin:12px 0 4px"><a href="mailto:' + e(r.email) + '">' + e(r.email) + '</a>' + (r.phone ? ' · <a href="tel:' + e(r.phone) + '">' + e(r.phone) + '</a>' : '') + (r.vessel ? ' · Vessel: ' + e(r.vessel) : '') + (r.callback ? ' · Callback: ' + e(r.callback) : '') + '</p><p style="white-space:pre-wrap;margin:0">' + e(r.description) + '</p></details>';
-      }).join('') : '<p class="hint">No requests yet.</p>');
+    var open = S.reqs.filter(function (r) { return r.status !== 'Resolved'; }).length;
+    return '<div class="ad-h"><div><h1>Requests &amp; enquiries</h1><p>Everything sent from the site. ' + open + ' not resolved. Open one to see the details, add comments and mark it resolved.</p></div><button class="btn btn-ghost" data-act="reload">Refresh</button></div>' +
+      (S.reqs.length ? '<div class="tbl">' + S.reqs.map(function (r) {
+        return '<button class="tr rq" data-act="ropen" data-id="' + r.id + '"><span><b>' + e(r.ref) + '</b> <small>' + e(r.kind || 'Request') + (r.department ? ' · ' + e(r.department) + ' team' : '') + '</small></span><span>' + e(r.name) + (r.company ? ' · ' + e(r.company) : '') + '</span><span>' + e(r.type) + (r.port ? ' · ' + e(r.port) : '') + '</span><span><small>' + when(r.created_at) + '</small></span><span>' + stTag(r) + '</span></button>';
+      }).join('') + '</div>' : '<p class="hint">No requests yet.</p>');
   }
+  function reqView() {
+    var r = S.req, row = function (k, v) { return v ? '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>' : ''; }, done = r.status === 'Resolved';
+    return '<div class="ad-h"><div><button class="back" data-go="reqs">← All requests</button><h1>' + e(r.ref) + ' ' + stTag(r) + '</h1><p>' + e(r.kind === 'Enquiry' ? 'Enquiry' : 'Emergency request') + (r.department ? ' for the ' + e(r.department) + ' team' : '') + ' · received ' + when(r.created_at) + '</p></div></div>' +
+      '<div class="rq-grid"><section class="rq-card"><h2>Details</h2><dl class="rq-dl">' + row('Name', e(r.name)) + row('Company', e(r.company)) + row('Email', '<a href="mailto:' + e(r.email) + '?subject=' + encodeURIComponent('Re: ' + r.ref) + '">' + e(r.email) + '</a>') + row('Phone', r.phone ? '<a href="tel:' + e(r.phone.replace(/[^+\d]/g, '')) + '">' + e(r.phone) + '</a>' : '') + row('Vessel', e(r.vessel)) + row('Port', e(r.port)) + row('Type', e(r.type)) + row('Preferred callback', e(r.callback)) + '</dl><h3>' + (r.kind === 'Enquiry' ? 'Message' : 'Description') + '</h3><p class="rq-desc">' + e(r.description) + '</p></section>' +
+      '<aside><section class="rq-card rq-status' + (done ? ' done' : '') + '"><h2>Status</h2><div class="rq-toggle"><button data-act="rstatus" data-v="Not resolved"' + (done ? '' : ' class="on"') + (S.busy ? ' disabled' : '') + '>Not resolved</button><button data-act="rstatus" data-v="Resolved"' + (done ? ' class="on"' : '') + (S.busy ? ' disabled' : '') + '>Resolved</button></div>' +
+      (done ? '<p class="rq-by">Resolved by <b>' + e(r.resolved_by || '') + '</b><br><small>' + when(r.resolved_at) + '</small></p>' : '<p class="rq-by"><small>When you mark this resolved, it is recorded under your name (' + e(S.me || sess.email) + ') and the time. This cannot be edited.</small></p>') + '</section>' +
+      '<section class="rq-card"><h2>Comments</h2>' + (S.notes.length ? '<ul class="rq-notes">' + S.notes.map(function (n) { return '<li><p>' + e(n.body) + '</p><small><b>' + e(n.author) + '</b> · ' + when(n.created_at) + '</small></li>'; }).join('') + '</ul>' : '<p class="hint" style="margin:0 0 12px">No comments yet.</p>') +
+      '<form class="form" data-form="note"><label>Add a comment<textarea id="n-body" rows="3" required placeholder="What was done, who was called, next step…"></textarea></label><button class="btn btn-primary"' + (S.busy ? ' disabled' : '') + '>Add comment</button></form></section></aside></div>';
+  }
+  function openReq(r) { S.req = r; S.notes = []; S.view = 'req'; S.modal = null; render(); history.replaceState(null, '', '#req=' + encodeURIComponent(r.ref)); return api('/rest/v1/request_comments?select=*&request_id=eq.' + r.id + '&order=created_at.asc').then(function (n) { S.notes = n; if (S.view === 'req') render(); }).catch(fail); }
+  function hashReq() { var m = /req=([^&]+)/.exec(location.hash); if (!m) return false; var ref = decodeURIComponent(m[1]), r = S.reqs.filter(function (x) { return x.ref === ref; })[0]; if (r) { openReq(r); return true; } return false; }
   function sendModal() {
     var p = S.post, n = active().length;
     return '<div class="ov"><div class="md"><button class="x" data-act="close">×</button><h2>Email to subscribers</h2><p>Preview of the email your ' + n + ' subscriber' + (n === 1 ? '' : 's') + ' receive.</p>' +
@@ -122,8 +140,8 @@
       '<div class="acts"><button class="btn btn-ghost" data-act="test"' + (S.busy ? ' disabled' : '') + '>Send test to ' + e(sess.email) + '</button><button class="btn btn-primary" data-act="sendall"' + (S.busy || !n ? ' disabled' : '') + '>' + (S.busy ? 'Sending…' : n ? 'Send to ' + n + ' subscriber' + (n === 1 ? '' : 's') : 'No subscribers yet') + '</button></div></div></div>';
   }
   function render() {
-    var v = { login: login, posts: posts, edit: editor, subs: subsView, team: teamView, reqs: reqsView }[S.view]();
-    app.innerHTML = S.view === 'login' ? v : shell(v);
+    var v = { login: login, posts: posts, edit: editor, subs: subsView, team: teamView, reqs: reqsView, req: reqView, reset: resetView }[S.view]();
+    app.innerHTML = S.view === 'login' || S.view === 'reset' ? v : shell(v);
     if (S.view === 'edit') preview();
     var on = app.querySelector('.ad-nav .on'); if (on && on.scrollIntoView && innerWidth <= 900) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   }
@@ -144,7 +162,7 @@
       .then(function (j) { S.busy = false; if (!test) S.modal = null; render(); toast(test ? 'Test email sent to ' + j.to + '.' : 'Sent to ' + j.sent + ' subscriber' + (j.sent === 1 ? '' : 's') + '.'); })
       .catch(fail);
   }
-  function enter() { S.view = 'posts'; app.innerHTML = '<div class="lg"><p>Loading…</p></div>'; loadAll().then(render, function (x) { signout(x.message); }); }
+  function enter() { S.view = 'posts'; app.innerHTML = '<div class="lg"><p>Loading…</p></div>'; Promise.all([loadAll(), api('/rest/v1/rpc/staff_label', { method: 'POST', json: {} }).then(function (n) { S.me = n; }, function () {})]).then(function () { if (!hashReq()) render(); }, function (x) { signout(x.message); }); }
   function signout(msg) { keep(null); S.view = 'login'; S.modal = null; S.busy = false; render(); if (msg) toast(msg, true); }
 
   /* ---------- Events ---------- */
@@ -165,6 +183,14 @@
       (p.id ? api('/rest/v1/team_members?id=eq.' + p.id, { method: 'PATCH', json: row }) : api('/rest/v1/team_members', { method: 'POST', json: row }))
         .then(loadAll).then(function () { S.busy = false; S.modal = null; S.tm = null; render(); toast('Saved. The Our Team page is updated.'); }).catch(fail);
     }
+    if (f === 'note') { var nb = document.getElementById('n-body').value.trim(); if (!nb) return; S.busy = true; render();
+      api('/rest/v1/request_comments', { method: 'POST', json: { request_id: S.req.id, body: nb } }).then(function () { return api('/rest/v1/request_comments?select=*&request_id=eq.' + S.req.id + '&order=created_at.asc'); }).then(function (n) { S.notes = n; S.busy = false; render(); toast('Comment added.'); }).catch(fail); }
+    if (f === 'reset') {
+      var p1 = ev.target.pw1.value, p2 = ev.target.pw2.value; if (p1 !== p2) { toast('The two passwords do not match.', true); return; } if (p1.length < 10) { toast('Use at least 10 characters.', true); return; }
+      S.busy = true; render();
+      fetch('/api/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: S.resetToken, password: p1 }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Could not change the password.'); }); })
+        .then(function () { S.busy = false; S.resetToken = null; S.view = 'login'; history.replaceState(null, '', location.pathname); render(); toast('Password changed. Sign in with the new one.'); }).catch(fail);
+    }
     if (f === 'addsub') {
       var v = ev.target.querySelector('input').value.trim().toLowerCase();
       api('/rest/v1/subscribers?on_conflict=email', { method: 'POST', json: { email: v, status: 'active' }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } })
@@ -174,12 +200,12 @@
   app.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-go],[data-act],[data-cmd]'); if (!b || b.disabled) return;
     if (b.dataset.cmd) { ev.preventDefault(); var val = b.dataset.val || null; if (b.dataset.cmd === 'createLink') { val = prompt('Link address', 'https://'); if (!val) return; } document.getElementById('f-body').focus(); document.execCommand(b.dataset.cmd, false, val); pull(); preview(); return; }
-    if (b.dataset.go) { S.view = b.dataset.go; S.modal = null; render(); return; }
+    if (b.dataset.go) { S.view = b.dataset.go; S.modal = null; if (location.hash) history.replaceState(null, '', location.pathname); render(); return; }
     var a = b.dataset.act, id = b.dataset.id, find = function () { return S.posts.filter(function (p) { return p.id === id; })[0]; };
     if (a === 'forgot') {
       ev.preventDefault(); var em = (app.querySelector('[name=email]') || {}).value;
       if (!em) { toast('Type your email address first, then press “Forgot password?”.', true); return; }
-      auth('recover', { email: em, redirect_to: location.origin + '/admin/' }).then(function () { toast('If that address is a staff account, a reset link is on its way.'); }).catch(fail);
+      fetch('/api/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Could not send the reset email.'); }); }).then(function () { toast('If that address is a staff account, a reset link is on its way. It expires in one hour.'); }).catch(fail);
     }
     if (a === 'logout') { fetch(C.url + '/auth/v1/logout', { method: 'POST', headers: { apikey: C.key, Authorization: 'Bearer ' + sess.access_token } }); signout(); }
     if (a === 'new') { S.post = blank(); S.view = 'edit'; render(); }
@@ -196,6 +222,9 @@
     if (a === 'img') { ev.preventDefault(); document.getElementById('f-img').click(); }
     if (a === 'nocover') { ev.preventDefault(); pull(); S.post.cover = ''; render(); }
     if (a === 'reload') loadAll().then(render).catch(fail);
+    if (a === 'ropen') openReq(S.reqs.filter(function (r) { return r.id === id; })[0]);
+    if (a === 'rstatus') { var want = b.dataset.v; if (want === S.req.status) return; S.busy = true; render();
+      api('/rest/v1/requests?id=eq.' + S.req.id, { method: 'PATCH', json: { status: want }, headers: { Prefer: 'return=representation' } }).then(function (rows) { S.req = rows[0]; S.busy = false; return loadAll(); }).then(function () { render(); toast(want === 'Resolved' ? 'Marked resolved by ' + (S.req.resolved_by || 'you') + '.' : 'Marked not resolved.'); }).catch(fail); }
     var tfind = function () { return S.team.filter(function (p) { return p.id === id; })[0]; };
     if (a === 'tnew') { S.tm = { id: null, name: '', role: '', email: '', phone: '', dept: '', photo_url: '', _dept: null }; S.modal = teamModal; render(); }
     if (a === 'tedit') { S.tm = JSON.parse(JSON.stringify(tfind())); S.tm._dept = S.tm.dept; S.modal = teamModal; render(); }
@@ -209,7 +238,6 @@
   });
   app.addEventListener('change', function (ev) {
     var t = ev.target;
-    if (t.dataset.req) { api('/rest/v1/requests?id=eq.' + t.dataset.req, { method: 'PATCH', json: { status: t.value } }).then(loadAll).then(function () { toast('Status updated.'); }).catch(fail); return; }
     var f = t.files && t.files[0]; if (!f) return;
     if (t.id === 'f-cover') { toast('Uploading image…'); shrink(f, 1600, function (bl) { upload(bl, 'cover.jpg').then(function (u) { pull(); S.post.cover = u; render(); }).catch(fail); }); }
     if (t.id === 'f-img') { toast('Uploading image…'); shrink(f, 1400, function (bl) { upload(bl, 'image.jpg').then(function (u) { document.getElementById('f-body').focus(); document.execCommand('insertImage', false, u); pull(); preview(); }).catch(fail); }); }
@@ -218,14 +246,8 @@
   });
   app.addEventListener('input', function (ev) { if (S.view !== 'edit') return; pull(); if (ev.target.id === 'f-sum') document.getElementById('cnt').textContent = ev.target.value.length; preview(); });
 
-  // Password-reset links land here with a recovery token in the URL hash.
-  var h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('type') === 'recovery' && h.get('access_token')) {
-    keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), email: '' }); history.replaceState(null, '', location.pathname);
-    var pw = prompt('Choose a new password (at least 10 characters)');
-    if (pw && pw.length >= 10) api('/auth/v1/user', { method: 'PUT', json: { password: pw } }).then(function (u) { sess.email = u.email; keep(sess); toast('Password changed.'); enter(); }).catch(fail);
-    else signout('Password not changed. Request a new reset link.');
-    return;
-  }
+  // Reset links from the site's own email land here: /admin/#reset=TOKEN
+  var rt = /reset=([0-9a-f]{64})/.exec(location.hash);
+  if (rt) { keep(null); S.resetToken = rt[1]; S.view = 'reset'; render(); return; }
   if (sess && sess.access_token) enter(); else render();
 })();

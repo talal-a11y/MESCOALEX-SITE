@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 10.1 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 11 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -127,8 +127,8 @@ const still = (name, eager) => `<img class="vposter" src="/assets/v/${name}.jpg"
 const vid = (name, cls = '', lazy = false) => name === 'svc-crew-medical-repatriation'
   ? `<span class="vbox xf ${cls}" role="img" aria-label="${VIDS[name]}">${['a', 'b'].map((x, i) => `<img class="vposter" src="/assets/v/crew-${x}.jpg" srcset="/assets/v/crew-${x}-m.jpg 800w, /assets/v/crew-${x}.jpg 1600w" sizes="100vw" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</span>`
   : `<span class="vbox ${cls}">${still(name, !lazy)}<video data-v="${name}"${lazy ? ' data-lazy preload="none"' : ' autoplay preload="auto"'} muted loop playsinline disablepictureinpicture aria-label="${VIDS[name]}">${has(`media/v/${name}-m.mp4`) ? `<source src="/assets/v/${name}-m.mp4" type="video/mp4" media="(max-width:760px)">` : ''}<source src="/assets/v/${name}.mp4" type="video/mp4"></video></span>`;
-const pageHead = (kicker, title, tagline, v = 'about') => `<section class="ph ph-v">${vid(v, 'ph-video')}<div class="ph-veil"></div>
-<div class="wrap"><p class="kicker">${esc(kicker)}</p><h1 class="split">${esc(title)}</h1>${tagline ? `<p class="tagline">${esc(tagline)}</p>` : ''}</div>${wave('ph-swell')}</section>`;
+const pageHead = (kicker, title, tagline, v = 'about', extra = '') => `<section class="ph ph-v">${vid(v, 'ph-video')}<div class="ph-veil"></div>
+<div class="wrap"><p class="kicker">${esc(kicker)}</p><h1 class="split">${esc(title)}</h1>${tagline ? `<p class="tagline">${esc(tagline)}</p>` : ''}${extra}</div>${wave('ph-swell')}</section>`;
 
 /* Service media: drop media/v/svc-<slug>.mp4 (+ .jpg poster) to replace the stand-in clip for that service. */
 const SVC_FALLBACK = { claims: 'claims', 'crew-medical-repatriation': 'help', legal: 'trust', surveys: 'surveys', 'marine-insurance-brokerage': 'expertise', 'marine-consultancy': 'lng' };
@@ -137,7 +137,7 @@ Object.assign(VIDS, { 'svc-crew-medical-repatriation': 'Crew member on deck and 
 /* Hero: media/v/home-port.mp4 (Port of Alexandria) is offered as option B at /?hero=port once supplied. */
 
 const INCIDENTS = ['Casualty', 'Cargo', 'Crew / medical', 'Pollution', 'Legal', 'Other'];
-const FORM = (kind) => `<form class="form req-form" id="req" data-kind="${kind}" novalidate><label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div class="f2"><label>Name<input name="name" required autocomplete="name"></label><label>Company<input name="company" autocomplete="organization"></label></div>
+const FORM = (kind) => `<form class="form req-form" id="req" data-kind="${kind}" novalidate><input type="hidden" name="department" value=""><label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div class="f2"><label>Name<input name="name" required autocomplete="name"></label><label>Company<input name="company" autocomplete="organization"></label></div>
 <div class="f2"><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Phone<input name="phone" type="tel" autocomplete="tel"></label></div>
 <div class="f2"><label>Vessel Name<input name="vessel"></label><label>Port<input name="port"></label></div>
 <label>Type of incident<select name="type">${kind === 'Enquiry' ? '<option>General enquiry</option>' : ''}${INCIDENTS.map(o => `<option>${o}</option>`).join('')}</select></label>
@@ -191,7 +191,7 @@ const initials = n => { const w = n.split(' '); return (w[0][0] + w[w.length - 1
 const pdata = ([n, r, e, ph], d) => `data-n="${esc(n)}" data-r="${esc(r)}" data-e="${esc(e)}" data-p="${esc(ph)}" data-d="${esc(d)}" data-i="${initials(n)}"`;
 const leaderCard = (p, i) => `<article class="ld rv" style="--d:${i * .1}s"><span class="mono">${initials(p[0])}</span><h3>${esc(p[0])}</h3><p class="ld-r">${esc(p[1])}</p><div class="ld-c">${mail(p[2])}${tel(p[3])}</div></article>`;
 const personRow = (p, d) => `<li class="pr rv"><span class="mono">${initials(p[0])}</span><div class="pr-n"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div><div class="pr-c">${mail(p[2])}${tel(p[3])}</div></li>`;
-P('/team/', 'Our Team | MESCO', pageHead('Meet Our Team', TEAM_PAGE.title, TEAM_PAGE.tagline, 'lng') +
+P('/team/', 'Our Team | MESCO', pageHead('Meet Our Team', TEAM_PAGE.title, TEAM_PAGE.tagline, 'lng', `<div class="opts" id="team-opts" hidden><span>Preview</span><button data-view="1" class="on">Current</button><button data-view="2">Option 2</button><button data-view="3">Option 3</button></div>`) +
   `<section class="sec team-dir"><div class="wrap"><div class="td-intro"><p class="lead">${esc(TEAM_PAGE.intro[0])}</p><p>${esc(TEAM_PAGE.intro[1])}</p></div>
 <div id="team-live">${TEAM.map(g => g.dept ? `<section class="dept"><h2 class="dept-h rv">${esc(g.dept)}</h2><ul class="people">${g.people.map(p => personRow(p, g.dept)).join('')}</ul></section>` : `<div class="leaders">${g.people.map(leaderCard).join('')}</div>`).join('')}</div></div></section>`);
 
@@ -213,6 +213,9 @@ P('/contact/', 'Contact Us | MESCO', pageHead('24/7 Assistance', C.title, C.tagl
 <aside class="ct-side"><div class="sos-card"><span class="morse" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><i></i><i></i><i></i></span><h3>${esc(C.emergencyTitle)}</h3><p>${esc(C.emergencyLead.replace(' to assist with:', '.'))}</p><a class="btn btn-sos" href="/request-assistance/"><span class="beacon"></span>24/7 Emergency Assistance</a></div>
 <div class="quick"><h3>${esc(HQ.name)}</h3><p>${esc(HQ.address)}</p><p class="quick-l">${icon('phone')}${tel(HQ.phones[0])}</p><p class="quick-l">${icon('mail')}${mail(HQ.emails[0])}</p><a class="more" href="#offices">Our Offices ${icon('arrow')}</a></div></aside></div></section>
 <section class="sec offices" id="offices"><div class="wrap"><h2 class="st">Our Offices</h2><div class="office-grid">${C.offices.map(office).join('')}</div></div></section>`);
+
+P('/contact/team/', 'Contact our team | MESCO', pageHead('Contact Us', 'Contact our team', '', 'lng') +
+  `<section class="sec"><div class="wrap ct-one"><div class="panel"><h2 id="ct-h">Send your enquiry</h2><p id="ct-p">Complete the form below and it will be sent to the right team at MESCO.</p>${FORM('Enquiry')}</div><p class="ct-back"><a class="more" href="/team/?view=3">← Back to Our Team</a></p></div></section>`);
 
 P('/request-assistance/', '24/7 Emergency Assistance | MESCO', pageHead('Contact Us', '24/7 Emergency Assistance', HOME.helpSub, 'help') +
   `<section class="em-band"><div class="wrap"><div class="em-head"><span class="morse" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><i></i><i></i><i></i></span><h2>${esc(C.contactsTitle)}</h2><p>${esc(C.contactsLead)}</p></div>
