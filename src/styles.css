@@ -699,3 +699,7 @@ button.more{white-space:nowrap;flex-direction:row}button.more .ic{display:inline
 .svc-static{cursor:default}
 .svc-static::before{transform:none!important;background:linear-gradient(90deg,rgba(242,179,61,.16),rgba(242,179,61,0) 70%);border-left:3px solid var(--sos)}
 .svc-static .svc-ic{background:var(--sos);color:var(--deep)}
+
+/* Team rows without the profile button */
+.pr{grid-template-columns:52px minmax(0,1fr) minmax(0,1.2fr)}
+@media(max-width:980px){.pr{grid-template-columns:52px minmax(0,1fr)}}

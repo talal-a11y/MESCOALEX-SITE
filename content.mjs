@@ -159,7 +159,7 @@ export const TEAM = [
     ['Nesreen Hussein', 'Senior Crew & People Claims Handler', 'Nesreene.Hussein@mescoalex.com', '+20 1559111291'],
     ['Eman Ezzo', 'Insurance Consultant / Broker', 'eman.ezzo@mescoalex.com', '+20 100 530 5009'],
   ] },
-  { dept: 'Maritime Legal Department', people: [
+  { dept: 'Legal Department', people: [
     ['Tarek Mady', 'Head of Legal Department', 'tarekmady@mescoalex.com', '+20 100 149 3480'],
     ['Amr Ali Megahed Mahmoud', 'Senior Maritime Legal Consultant', 'amr.megahed@mescoalex.com', '+20 100 601 5660'],
     ['Moustafa Younes', 'Senior Maritime Lawyer', 'moustafa.younes@mescoalex.com', '+20 100 415 2923'],

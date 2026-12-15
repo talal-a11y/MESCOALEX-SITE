@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 8.4 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 8.5 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -184,12 +184,11 @@ P('/about/', 'About MESCO', pageHead('Since 1960', ABOUT.title, ABOUT.tagline) +
 
 const initials = n => { const w = n.split(' '); return (w[0][0] + w[w.length - 1][0]).toUpperCase(); };
 const pdata = ([n, r, e, ph], d) => `data-n="${esc(n)}" data-r="${esc(r)}" data-e="${esc(e)}" data-p="${esc(ph)}" data-d="${esc(d)}" data-i="${initials(n)}"`;
-const leaderCard = (p, i) => `<article class="ld rv" style="--d:${i * .1}s"><span class="mono">${initials(p[0])}</span><h3>${esc(p[0])}</h3><p class="ld-r">${esc(p[1])}</p><div class="ld-c">${mail(p[2])}${tel(p[3])}</div><button class="more tm" ${pdata(p, '')}>View Profile ${icon('arrow')}</button></article>`;
-const personRow = (p, d) => `<li class="pr rv"><span class="mono">${initials(p[0])}</span><div class="pr-n"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div><div class="pr-c">${mail(p[2])}${tel(p[3])}</div><button class="more tm" ${pdata(p, d)}>View Profile ${icon('arrow')}</button></li>`;
+const leaderCard = (p, i) => `<article class="ld rv" style="--d:${i * .1}s"><span class="mono">${initials(p[0])}</span><h3>${esc(p[0])}</h3><p class="ld-r">${esc(p[1])}</p><div class="ld-c">${mail(p[2])}${tel(p[3])}</div></article>`;
+const personRow = (p, d) => `<li class="pr rv"><span class="mono">${initials(p[0])}</span><div class="pr-n"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div><div class="pr-c">${mail(p[2])}${tel(p[3])}</div></li>`;
 P('/team/', 'Our Team | MESCO', pageHead('Meet Our Team', TEAM_PAGE.title, TEAM_PAGE.tagline, 'lng') +
   `<section class="sec team-dir"><div class="wrap"><div class="td-intro"><p class="lead">${esc(TEAM_PAGE.intro[0])}</p><p>${esc(TEAM_PAGE.intro[1])}</p></div>
-${TEAM.map(g => g.dept ? `<section class="dept"><h2 class="dept-h rv">${esc(g.dept)}</h2><ul class="people">${g.people.map(p => personRow(p, g.dept)).join('')}</ul></section>` : `<div class="leaders">${g.people.map(leaderCard).join('')}</div>`).join('')}</div></section>
-<dialog class="dlg" id="tmd"><button class="x" aria-label="Close">×</button><span class="mono"></span><h2></h2><p class="role"></p><p class="dlg-d"></p><div class="dlg-c"><a class="dlg-em" href="#">${icon('mail')}<span></span></a><a class="dlg-ph" href="#">${icon('phone')}<span></span></a></div></dialog>`);
+${TEAM.map(g => g.dept ? `<section class="dept"><h2 class="dept-h rv">${esc(g.dept)}</h2><ul class="people">${g.people.map(p => personRow(p, g.dept)).join('')}</ul></section>` : `<div class="leaders">${g.people.map(leaderCard).join('')}</div>`).join('')}</div></section>`);
 
 P('/news/', 'News | MESCO', pageHead('Resources', 'Guidelines & News', '', 'trust') +
   `<section class="sec"><div class="wrap two"><div><div class="filters" id="filters"><button class="on" data-c="">All</button>${CATS.map(c => `<button data-c="${esc(c)}">${esc(c === 'Circular' ? 'Circulars' : c)}</button>`).join('')}</div><div class="log" data-posts="all"></div></div>
