@@ -858,3 +858,10 @@ html,body{background:var(--deep)}main{background:#EEF3FA}
   .hero-txt .btns{margin-top:clamp(14px,3.400vh,36px)}
   .hero-veil{background:linear-gradient(90deg,rgba(10,20,48,.95) 0%,rgba(10,20,48,.88) 38%,rgba(10,20,48,.5) 62%,rgba(10,20,48,.12) 86%,rgba(10,20,48,.08) 100%),linear-gradient(0deg,rgba(10,20,48,.7),transparent 38%)}
 }
+
+/* ===== Draft 12.3: in-place page changes (header and footer stay; the page body cross-fades) ===== */
+@keyframes pt-in2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main{animation:pt-in2 .45s var(--ease) both}
+body.pt-out main{transition:opacity .2s ease,transform .2s var(--ease);opacity:0;transform:translateY(-6px)}
+body.pt-out .hd{opacity:1}
+@media(prefers-reduced-motion:reduce){main{animation:none}body.pt-out main{transition:none}}
