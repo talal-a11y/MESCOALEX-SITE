@@ -7,7 +7,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 12 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 12.1 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -121,12 +121,13 @@ const block = ([t, v, h]) => ({
 }[t]());
 const soundings = () => { let s = ''; for (let i = 0; i < 16; i++) s += `<text x="${r1(560 + rnd(i + 70) * 860)}" y="${r1(30 + rnd(i + 90) * 250)}">${Math.floor(8 + rnd(i + 40) * 30)}</text>`; return s; };
 const has = f => fs.existsSync(f);
-const VIDS = { home: 'Aerial view of Alexandria harbour', about: 'Aerial view of the container terminal at the Port of Alexandria', trust: 'Container ship arriving at a terminal', expertise: 'Vessel alongside at a container terminal', team: 'Seafarer in safety harness on deck', lng: 'Seafarer in safety harness on deck', help: 'Ship under way at sea', surveys: 'Crew working on the deck of an offshore vessel', claims: 'Rescue boat returning to harbour' };
+const VIDS = { home: 'Aerial view of the container terminal at the Port of Alexandria', about: 'Meeting room', trust: 'Container ship arriving at a terminal', expertise: 'Vessel alongside at a container terminal', team: 'Aerial view of a cargo vessel under way', lng: 'Aerial view of a cargo vessel under way', help: 'Ship under way at sea', surveys: 'Crew working on the deck of an offshore vessel', claims: 'Rescue boat returning to harbour' };
 /* Media box: a small still paints at once (phone and desktop sizes); the clip loads behind it and fades in when it is actually playing,
    so there is never a blank or half-loaded frame. Phones get lighter clips. Clips below the fold load only when scrolled to. */
 const still = (name, eager) => `<img class="vposter" src="/assets/v/${name}.jpg"${has(`media/v/${name}-m.jpg`) ? ` srcset="/assets/v/${name}-m.jpg 800w, /assets/v/${name}.jpg 1600w" sizes="100vw"` : ''} alt="" ${eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}>`;
 const vid = (name, cls = '', lazy = false) => name === 'svc-crew-medical-repatriation'
   ? `<span class="vbox xf ${cls}" role="img" aria-label="${VIDS[name]}">${['a', 'b'].map((x, i) => `<img class="vposter" src="/assets/v/crew-${x}.jpg" srcset="/assets/v/crew-${x}-m.jpg 800w, /assets/v/crew-${x}.jpg 1600w" sizes="100vw" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</span>`
+  : !has(`media/v/${name}.mp4`) ? `<span class="vbox ${cls}" role="img" aria-label="${VIDS[name]}">${still(name, !lazy)}</span>`
   : `<span class="vbox ${cls}">${still(name, !lazy)}<video data-v="${name}"${lazy ? ' data-lazy preload="none"' : ' autoplay preload="auto"'} muted loop playsinline disablepictureinpicture aria-label="${VIDS[name]}">${has(`media/v/${name}-m.mp4`) ? `<source src="/assets/v/${name}-m.mp4" type="video/mp4" media="(max-width:760px)">` : ''}<source src="/assets/v/${name}.mp4" type="video/mp4"></video></span>`;
 const pageHead = (kicker, title, tagline, v = 'about', extra = '') => `<section class="ph ph-v">${vid(v, 'ph-video')}<div class="ph-veil"></div>
 <div class="wrap"><p class="kicker">${esc(kicker)}</p><h1 class="split">${esc(title)}</h1>${tagline ? `<p class="tagline">${esc(tagline)}</p>` : ''}${extra}</div>${wave('ph-swell')}</section>`;
