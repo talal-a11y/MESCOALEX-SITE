@@ -7,13 +7,13 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 11 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 12 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
 /* Marine Consultancy is a fixed item (no page of its own), per MESCO. */
 const svcHref = s => s.fixed ? `/services/#${s.slug}` : `/services/${s.slug}/`;
-const CATS = ['Circular', 'Loss prevention', 'News'];
+const CATS = ['Circular', 'News'];
 
 const ICONS = {
   anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8 11h8"/>',
@@ -25,6 +25,7 @@ const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  wa: '<path d="M3.6 20.4l1.2-4.4a8.4 8.4 0 1 1 3.3 3.2z"/><path d="M9.2 8.3c-.3 3.2 3.2 6.8 6.5 6.5l.9-1.5-1.900-1.100-.9.7c-.9-.4-1.700-1.200-2.100-2.100l.7-.9-1.100-1.900z"/>',
   pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
 };
 const icon = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -99,13 +100,13 @@ function radar() {
 /* ---------- Shared layout ---------- */
 const header = `<header class="hd"><div class="wrap hd-in">${LOGO(true)}
 <nav class="nav" id="nav" aria-label="Main">${NAV.map(([t, h]) => h === '/services/'
-  ? `<div class="dd"><a href="${h}">${esc(t)}</a><div class="dd-menu">${SERVICES.map(s => `<a href="${svcHref(s)}">${esc(s.name)}</a>`).join('')}</div></div>`
+  ? `<div class="dd"><a href="${h}">${esc(t)}</a><div class="dd-menu">${SERVICES.filter(s => !s.fixed).map(s => `<a href="${svcHref(s)}">${esc(s.name)}</a>`).join('')}</div></div>`
   : `<a href="${h}">${esc(t)}</a>`).join('')}</nav>
 <a class="sos" href="/request-assistance/"><span class="beacon"></span><span>24/7 Emergency Assistance</span></a><button class="burger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><span></span><span></span><span></span></button></div></header>`;
 const wave = c => `<svg class="swell ${c}" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M-240 30q60-22 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0V60H-240z"/><path class="w2" d="M-240 38q60-16 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0V60H-240z"/></svg>`;
-const footer = `<footer class="ft">${wave('ft-swell')}<div class="wrap ft-grid"><div>${LOGO(true)}<p>7 Saad Zaghloul Square, Alexandria, Egypt.<br>Port Said Branch: Sarhan Tower, 7 El Gomhoraya Street.</p></div>
+const footer = `<footer class="ft">${wave('ft-swell')}<div class="wrap ft-grid"><div>${LOGO(true)}${CONTACT.offices.map(o => `<p class="ft-ad"><b>${esc(o.name)}</b>${esc(o.address)}</p>`).join('')}</div>
 <div><h3>About</h3><a href="/about/">About MESCO</a><a href="/team/">Our Team</a></div>
-<div><h3>Services</h3>${SERVICES.map(s => `<a href="${svcHref(s)}">${esc(s.name)}</a>`).join('')}</div>
+<div><h3>Services</h3>${SERVICES.filter(s => !s.fixed).map(s => `<a href="${svcHref(s)}">${esc(s.name)}</a>`).join('')}</div>
 <div><h3>Resources</h3><a href="/news/">News</a></div>
 <div><h3>Contact</h3><a href="/contact/">Contact Us</a><a href="/contact/#offices">Our Offices</a><a href="/request-assistance/">24/7 Emergency Assistance</a><a href="tel:+2034868530">+20 3 4868530</a><a href="mailto:mesco@mescoalex.com">mesco@mescoalex.com</a></div>
 </div><div class="wrap ft-base"><span>© 2026 Middle East Survey &amp; Control Office</span><span><a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms &amp; Conditions</a> · <a href="/admin/">Staff login</a></span><span class="stamp">${STAMP}</span></div></footer>
@@ -120,7 +121,7 @@ const block = ([t, v, h]) => ({
 }[t]());
 const soundings = () => { let s = ''; for (let i = 0; i < 16; i++) s += `<text x="${r1(560 + rnd(i + 70) * 860)}" y="${r1(30 + rnd(i + 90) * 250)}">${Math.floor(8 + rnd(i + 40) * 30)}</text>`; return s; };
 const has = f => fs.existsSync(f);
-const VIDS = { home: 'Aerial view of Alexandria harbour', about: 'Aerial view of Alexandria harbour', trust: 'Container ship arriving at a terminal', expertise: 'Vessel alongside at a container terminal', team: 'Seafarer in safety harness on deck', lng: 'Seafarer in safety harness on deck', help: 'Ship under way at sea', surveys: 'Crew working on the deck of an offshore vessel', claims: 'Rescue boat returning to harbour' };
+const VIDS = { home: 'Aerial view of Alexandria harbour', about: 'Aerial view of the container terminal at the Port of Alexandria', trust: 'Container ship arriving at a terminal', expertise: 'Vessel alongside at a container terminal', team: 'Seafarer in safety harness on deck', lng: 'Seafarer in safety harness on deck', help: 'Ship under way at sea', surveys: 'Crew working on the deck of an offshore vessel', claims: 'Rescue boat returning to harbour' };
 /* Media box: a small still paints at once (phone and desktop sizes); the clip loads behind it and fades in when it is actually playing,
    so there is never a blank or half-loaded frame. Phones get lighter clips. Clips below the fold load only when scrolled to. */
 const still = (name, eager) => `<img class="vposter" src="/assets/v/${name}.jpg"${has(`media/v/${name}-m.jpg`) ? ` srcset="/assets/v/${name}-m.jpg 800w, /assets/v/${name}.jpg 1600w" sizes="100vw"` : ''} alt="" ${eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}>`;
@@ -136,14 +137,18 @@ const svcV = s => (has(`media/v/svc-${s.slug}.mp4`) || s.slug === 'crew-medical-
 Object.assign(VIDS, { 'svc-crew-medical-repatriation': 'Crew member on deck and a lifeboat drill', 'svc-legal': 'Legal documents and a statue of Justice', 'svc-marine-insurance-brokerage': 'Container ship assisted by tugs in port' });
 /* Hero: media/v/home-port.mp4 (Port of Alexandria) is offered as option B at /?hero=port once supplied. */
 
-const INCIDENTS = ['Casualty', 'Cargo', 'Crew / medical', 'Pollution', 'Legal', 'Other'];
 const FORM = (kind) => `<form class="form req-form" id="req" data-kind="${kind}" novalidate><input type="hidden" name="department" value=""><label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div class="f2"><label>Name<input name="name" required autocomplete="name"></label><label>Company<input name="company" autocomplete="organization"></label></div>
 <div class="f2"><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Phone<input name="phone" type="tel" autocomplete="tel"></label></div>
 <div class="f2"><label>Vessel Name<input name="vessel"></label><label>Port<input name="port"></label></div>
-<label>Type of incident<select name="type">${kind === 'Enquiry' ? '<option>General enquiry</option>' : ''}${INCIDENTS.map(o => `<option>${o}</option>`).join('')}</select></label>
+<label>Type of incident<input name="type" maxlength="120"></label>
 <label>${kind === 'Enquiry' ? 'Message' : 'Description'}<textarea name="desc" rows="5" required></textarea></label>
 ${kind === 'Enquiry' ? '' : `<fieldset><legend>Preferred callback</legend><label class="rd"><input type="radio" name="cb" value="Phone" checked> Phone</label><label class="rd"><input type="radio" name="cb" value="Email"> Email</label><label class="rd"><input type="radio" name="cb" value="WhatsApp"> WhatsApp</label></fieldset>`}
 <button class="btn ${kind === 'Enquiry' ? 'btn-primary' : 'btn-sos'}" type="submit">${kind === 'Enquiry' ? 'Submit Enquiry' : 'Request Assistance'} ${icon('arrow')}</button><p class="form-ok" role="status" hidden></p></form>`;
+/* Contact buttons: the address or number is encoded and only put together on click, so it is not readable text in the page. */
+const enc = s => Buffer.from([...String(s)].reverse().join('')).toString('base64');
+const attr = s => esc(s).replace(/"/g, '&quot;');
+const cb = (k, v, label) => `<button type="button" class="cb cb-${k}" data-k="${k}" data-c="${enc(v)}" aria-label="${attr(label)}" title="${attr(label)}">${icon(k === 'email' ? 'mail' : k)}</button>`;
+const cbtns = (name, email, phones = []) => `<div class="cbtns">${email ? cb('email', email, `Send email to ${name}`) : ''}${phones.map((p, i) => cb('phone', p, `Call ${name}${i ? ' (second number)' : ''}`)).join('')}${phones[0] ? cb('wa', phones[0], `WhatsApp ${name}`) : ''}</div>`;
 const tel = n => `<a href="tel:${n.replace(/[^+\d]/g, '')}">${esc(n)}</a>`;
 const mail = e => `<a href="mailto:${esc(e)}">${esc(e)}</a>`;
 
@@ -171,15 +176,13 @@ ${logoRow(HOME.appointments.slice(0, 9))}${logoRow(HOME.appointments.slice(9))}<
 <section class="team-sec"><span class="rule rv"></span><div class="wrap team-grid"><div class="team-copy"><h2 class="st split">${esc(HOME.teamTitle)}</h2><div class="rv">${HOME.team.map(p => `<p>${esc(p)}</p>`).join('')}<a class="btn btn-light" href="/team/">Meet Our Team ${icon('arrow')}</a></div></div><div class="team-v rv fx-r">${vid('team', 'portrait-v', true)}</div></div></section>`, 'home');
 
 P('/services/', 'Services | MESCO', pageHead('MESCO', 'Services', 'Surveys • Claims • Legal • Consultancy • Crew Support', 'expertise') +
-  `<section class="sec"><div class="wrap svc-list">${[FIXED, ...LINKED].map((s, i) => s.fixed
-    ? `<div class="svc-row rv svc-static" id="${s.slug}"><span class="num">${String(i + 1).padStart(2, '0')}</span>${icon(s.icon, 'svc-ic')}<div><h2>${esc(s.name)}</h2><p>${esc(s.overview)}</p></div><span></span></div>`
-    : `<a class="svc-row rv" href="${svcHref(s)}"><span class="num">${String(i + 1).padStart(2, '0')}</span>${icon(s.icon, 'svc-ic')}<div><h2>${esc(s.name)}</h2><p>${esc(s.overview)}</p></div>${icon('arrow', 'go')}</a>`).join('')}</div></section>`);
+  `<section class="sec"><div class="wrap svc-list">${LINKED.map((s, i) => `<a class="svc-row rv" href="${svcHref(s)}"><span class="num">${String(i + 1).padStart(2, '0')}</span>${icon(s.icon, 'svc-ic')}<div><h2>${esc(s.name)}</h2><p>${esc(s.overview)}</p></div>${icon('arrow', 'go')}</a>`).join('')}</div></section>`);
 
 for (const s of SERVICES.filter(x => !x.fixed)) {
   const p = PAGES[s.slug];
   P(`/services/${s.slug}/`, `${p.title} | MESCO`, pageHead(p.kicker, p.title, p.tagline, svcV(s)) +
     `<section class="sec"><div class="wrap two"><article class="prose">${p.blocks.map(block).join('')}</article>
-<aside class="side"><h3>Services</h3>${SERVICES.map(o => `<a href="${svcHref(o)}"${o === s ? ' class="cur"' : ''}>${icon(o.icon)}${esc(o.name)}</a>`).join('')}<div class="side-sos"><b>24/7 Emergency Assistance</b><a class="btn btn-sos" href="/request-assistance/">Request Assistance</a></div></aside></div></section>`);
+<aside class="side"><h3>Services</h3>${SERVICES.filter(x => !x.fixed).map(o => `<a href="${svcHref(o)}"${o === s ? ' class="cur"' : ''}>${icon(o.icon)}${esc(o.name)}</a>`).join('')}<div class="side-sos"><b>24/7 Emergency Assistance</b><a class="btn btn-sos" href="/request-assistance/">Request Assistance</a></div></aside></div></section>`);
 }
 
 P('/about/', 'About MESCO', pageHead('Since 1960', ABOUT.title, ABOUT.tagline) +
@@ -188,12 +191,10 @@ P('/about/', 'About MESCO', pageHead('Since 1960', ABOUT.title, ABOUT.tagline) +
 <aside class="side side-quote"><div class="yr"><b class="num">1960</b><span>Established by Mr. Hamdy El Sabbagh</span></div><p class="big">${esc(ABOUT.closing[0])}</p><p>${esc(ABOUT.closing[1])}</p></aside></div></section>`);
 
 const initials = n => { const w = n.split(' '); return (w[0][0] + w[w.length - 1][0]).toUpperCase(); };
-const pdata = ([n, r, e, ph], d) => `data-n="${esc(n)}" data-r="${esc(r)}" data-e="${esc(e)}" data-p="${esc(ph)}" data-d="${esc(d)}" data-i="${initials(n)}"`;
-const leaderCard = (p, i) => `<article class="ld rv" style="--d:${i * .1}s"><span class="mono">${initials(p[0])}</span><h3>${esc(p[0])}</h3><p class="ld-r">${esc(p[1])}</p><div class="ld-c">${mail(p[2])}${tel(p[3])}</div></article>`;
-const personRow = (p, d) => `<li class="pr rv"><span class="mono">${initials(p[0])}</span><div class="pr-n"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div><div class="pr-c">${mail(p[2])}${tel(p[3])}</div></li>`;
-P('/team/', 'Our Team | MESCO', pageHead('Meet Our Team', TEAM_PAGE.title, TEAM_PAGE.tagline, 'lng', `<div class="opts" id="team-opts" hidden><span>Preview</span><button data-view="1" class="on">Current</button><button data-view="2">Option 2</button><button data-view="3">Option 3</button></div>`) +
+const personCard = (p, i, lead) => `<article class="ld${lead ? '' : ' ld-l'} rv" style="--d:${(i % 3) * .08}s"><span class="mono">${initials(p[0])}</span><h3>${esc(p[0])}</h3><p class="ld-r">${esc(p[1])}</p><div class="ld-c">${cbtns(p[0], p[2], p[3] ? [p[3]] : [])}</div></article>`;
+P('/team/', 'Our Team | MESCO', pageHead('Meet Our Team', TEAM_PAGE.title, TEAM_PAGE.tagline, 'lng') +
   `<section class="sec team-dir"><div class="wrap"><div class="td-intro"><p class="lead">${esc(TEAM_PAGE.intro[0])}</p><p>${esc(TEAM_PAGE.intro[1])}</p></div>
-<div id="team-live">${TEAM.map(g => g.dept ? `<section class="dept"><h2 class="dept-h rv">${esc(g.dept)}</h2><ul class="people">${g.people.map(p => personRow(p, g.dept)).join('')}</ul></section>` : `<div class="leaders">${g.people.map(leaderCard).join('')}</div>`).join('')}</div></div></section>`);
+<div id="team-live">${TEAM.map(g => g.dept ? `<section class="dept"><h2 class="dept-h rv">${esc(g.dept)}</h2><div class="leaders">${g.people.map((p, i) => personCard(p, i, false)).join('')}</div></section>` : `<div class="leaders">${g.people.map((p, i) => personCard(p, i, true)).join('')}</div>`).join('')}</div></div></section>`);
 
 P('/news/', 'News | MESCO', pageHead('Resources', 'Guidelines & News', '', 'trust') +
   `<section class="sec"><div class="wrap two"><div><div class="filters" id="filters"><button class="on" data-c="">All</button>${CATS.map(c => `<button data-c="${esc(c)}">${esc(c === 'Circular' ? 'Circulars' : c)}</button>`).join('')}</div><div class="log" data-posts="all"></div></div>
@@ -214,12 +215,9 @@ P('/contact/', 'Contact Us | MESCO', pageHead('24/7 Assistance', C.title, C.tagl
 <div class="quick"><h3>${esc(HQ.name)}</h3><p>${esc(HQ.address)}</p><p class="quick-l">${icon('phone')}${tel(HQ.phones[0])}</p><p class="quick-l">${icon('mail')}${mail(HQ.emails[0])}</p><a class="more" href="#offices">Our Offices ${icon('arrow')}</a></div></aside></div></section>
 <section class="sec offices" id="offices"><div class="wrap"><h2 class="st">Our Offices</h2><div class="office-grid">${C.offices.map(office).join('')}</div></div></section>`);
 
-P('/contact/team/', 'Contact our team | MESCO', pageHead('Contact Us', 'Contact our team', '', 'lng') +
-  `<section class="sec"><div class="wrap ct-one"><div class="panel"><h2 id="ct-h">Send your enquiry</h2><p id="ct-p">Complete the form below and it will be sent to the right team at MESCO.</p>${FORM('Enquiry')}</div><p class="ct-back"><a class="more" href="/team/?view=3">← Back to Our Team</a></p></div></section>`);
-
 P('/request-assistance/', '24/7 Emergency Assistance | MESCO', pageHead('Contact Us', '24/7 Emergency Assistance', HOME.helpSub, 'help') +
   `<section class="em-band"><div class="wrap"><div class="em-head"><span class="morse" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><i></i><i></i><i></i></span><h2>${esc(C.contactsTitle)}</h2><p>${esc(C.contactsLead)}</p></div>
-<ul class="em-grid">${C.contacts.map(([n, ps], i) => `<li class="rv" style="--d:${i * .05}s"><b>${esc(n)}</b>${ps.map(x => `<a href="tel:${x.replace(/[^+\d]/g, '')}">${icon('phone')}${esc(x)}</a>`).join('')}</li>`).join('')}</ul></div></section>
+<ul class="em-grid">${C.contacts.map(([n, ps], i) => `<li class="rv" style="--d:${i * .05}s"><b>${esc(n)}</b>${cbtns(n, '', ps)}</li>`).join('')}</ul></div></section>
 <section class="sec"><div class="wrap em-two"><div class="em-list"><h2>${esc(C.emergencyTitle)}</h2><p>${esc(C.emergencyLead)}</p><ul class="ticks">${C.emergency.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
 <div class="panel"><h2>Request Assistance</h2>${FORM('Request')}</div></div></section>`);
 for (const [u, t] of [['/privacy/', 'Privacy Policy'], ['/terms/', 'Terms & Conditions']]) P(u, `${t} | MESCO`, pageHead('Legal', t, '') + `<section class="sec"><div class="wrap prose"><p class="pending">Text to follow.</p></div></section>`);
@@ -266,7 +264,9 @@ if (process.env.VERCEL !== '1') {
   fs.writeFileSync('dist/MESCO-site-draft.html', inlineMedia(doc(pages['/'], `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(favicon)}"><style>${c1}</style>`, VIDEO + `<script>window.MESCO_PAGES=${safe(JSON.stringify(map))}</script><script>${safe(postsJs)}</script><script>${safe(adminJs)}</script><script>${safe(appJs)}</script>`)));
 
   // Search pages were written against the November documents; feed them the new wording in the same shape.
-  const SEO_P = { ...PAGES, legal: { blocks: [...PAGES.legal.blocks, ['ticks', PAGES.surveys.blocks.find(b => b[0] === 'ticks')[1]]] }, 'claims-legal': { blocks: [PAGES.legal.blocks[0], PAGES.legal.blocks[1]] } };
+  // MESCO removed the "Why Choose MESCO" list from the Surveys page (Dec 2026). The offline search-page review file still uses it; it is not deployed.
+  const SURVEY_WHY = ['65+ Years of Maritime Experience', 'Coverage Across All Egyptian Ports', 'Qualified Third-Party Surveyors', 'Careful Surveyor Selection and Appointment', 'Prompt Attendance and Coordination', 'Independent and Objective Assessments', 'Comprehensive and Reliable Survey Reports', 'Practical Technical Recommendations', '24/7 Emergency Response'];
+  const SEO_P = { ...PAGES, surveys: { ...PAGES.surveys, blocks: [...PAGES.surveys.blocks, ['ticks', SURVEY_WHY]] }, legal: { blocks: [...PAGES.legal.blocks, ['ticks', SURVEY_WHY]] }, 'claims-legal': { blocks: [PAGES.legal.blocks[0], PAGES.legal.blocks[1]] } };
   const SP = seoPages({ esc, icon, pageHead, HOME: { ...HOME, appointments: HOME.appointments.map(([n]) => [n]) }, PAGES: SEO_P, ABOUT });
   const ribbon = `<header class="hd"><div class="wrap hd-in">${LOGO(true)}<span class="seo-tag">Search &amp; AI visibility pages · not in the main menu</span><a class="btn btn-ghost-l" href="/">All pages</a></div></header>`;
   fs.writeFileSync('dist/MESCO-search-pages.html', inlineMedia(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>MESCO search pages</title><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(favicon)}"><style>${c1}</style><script>document.documentElement.className='js'</script></head><body class="seo">${ribbon}<main id="main"></main><footer class="ft">${wave('ft-swell')}<div class="wrap ft-base"><span>© 2026 Middle East Survey &amp; Control Office</span><span class="stamp">${STAMP}</span></div></footer><script>window.MESCO_PAGES=${safe(JSON.stringify(SP))}</script><script>${safe(postsJs)}</script><script>${safe(appJs)}</script></body></html>`));}

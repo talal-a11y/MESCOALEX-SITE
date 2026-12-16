@@ -204,9 +204,27 @@
         .catch(function (x) { ok.hidden = false; ok.classList.add('err'); ok.textContent = x.message; })
         .then(function () { busy(req, false); ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     };
+    // Contact buttons (email / phone / WhatsApp). On a phone they act straight away; on a computer email and phone open a small line with the detail and a Copy button.
+    var dec = function (s) { try { return atob(s).split('').reverse().join(''); } catch (e) { return ''; } };
+    var encd = function (s) { try { return btoa(String(s).split('').reverse().join('')); } catch (e) { return ''; } };
+    var touch = matchMedia('(pointer:coarse)').matches;
+    var closePops = function (keep) { $$('.cb-pop').forEach(function (p) { if (p !== keep) { p.remove(); } }); $$('.cb.on').forEach(function (b) { b.classList.remove('on'); }); };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.cb');
+      if (!b) { if (!e.target.closest('.cb-pop')) closePops(); return; }
+      var v = dec(b.dataset.c), k = b.dataset.k; if (!v) return;
+      if (k === 'wa') { closePops(); window.open('https://wa.me/' + v.replace(/\D/g, ''), '_blank', 'noopener'); return; }
+      var href = k === 'email' ? 'mailto:' + v : 'tel:' + v.replace(/[^+\d]/g, '');
+      if (touch) { location.href = href; return; }
+      var box = b.parentNode, was = b.classList.contains('on'); closePops(); if (was) return;
+      var p = document.createElement('div'), a = document.createElement('a'), c = document.createElement('button');
+      p.className = 'cb-pop'; a.href = href; a.textContent = v; c.type = 'button'; c.textContent = 'Copy';
+      c.onclick = function () { var done = function () { c.textContent = 'Copied'; }; if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, function () {}); };
+      p.appendChild(a); p.appendChild(c); box.appendChild(p); b.classList.add('on');
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePops(); });
     // Team page: read the live team from the database (edited in /admin/). The built-in list stays as the fallback.
-    // Three presentations for MESCO to choose from: 1 = current, 2 = contact details behind a click + WhatsApp, 3 = no personal contacts, one form per team.
-    var tl = $('#team-live'), opts = $('#team-opts');
+    var tl = $('#team-live');
     if (tl && M.cfg.url) {
       fetch(M.cfg.url + '/rest/v1/team_members?select=*&order=sort.asc,created_at.asc', { headers: { apikey: M.cfg.key, Authorization: 'Bearer ' + M.cfg.key } })
         .then(function (r) { if (!r.ok) throw r; return r.json(); })
@@ -214,31 +232,18 @@
           if (!rows.length) return;
           var ini = function (n) { var w = n.trim().split(/\s+/); return ((w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); };
           var face = function (p) { return p.photo_url ? '<span class="mono mono-photo" style="background-image:url(' + M.esc(p.photo_url) + ')"></span>' : '<span class="mono">' + M.esc(ini(p.name)) + '</span>'; };
-          var digits = function (n) { return n.replace(/[^\d]/g, ''); };
-          var open1 = function (p) { return (p.email ? '<a href="mailto:' + M.esc(p.email) + '">' + M.esc(p.email) + '</a>' : '') + (p.phone ? '<a href="tel:' + p.phone.replace(/[^+\d]/g, '') + '">' + M.esc(p.phone) + '</a>' : ''); };
-          var hidden2 = function (p, i) { return '<span class="rvl">' + (p.email ? '<button type="button" data-i="' + i + '" data-k="email">Show email</button>' : '') + (p.phone ? '<button type="button" data-i="' + i + '" data-k="phone">Show number</button><a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + digits(p.phone) + '">WhatsApp</a>' : '') + '</span>'; };
-          var short = function (d) { return d.replace(/\s+(Department|Branch|Team)$/i, ''); };
-          var cta = function (d) { return '<a class="btn btn-primary team-cta" href="/contact/team/?team=' + encodeURIComponent(short(d)) + '">Contact our ' + M.esc(short(d)) + ' team</a>'; };
+          var IC = { email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', wa: '<path d="M3.6 20.4l1.2-4.4a8.4 8.4 0 1 1 3.3 3.2z"/><path d="M9.2 8.3c-.3 3.2 3.2 6.8 6.5 6.5l.9-1.5-1.900-1.100-.9.7c-.9-.4-1.700-1.200-2.100-2.100l.7-.9-1.100-1.900z"/>' };
+          var btn = function (k, v, label) { return '<button type="button" class="cb cb-' + k + '" data-k="' + k + '" data-c="' + encd(v) + '" aria-label="' + M.esc(label) + '" title="' + M.esc(label) + '"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg></button>'; };
+          var btns = function (p) { return '<div class="cbtns">' + (p.email ? btn('email', p.email, 'Send email to ' + p.name) : '') + (p.phone ? btn('phone', p.phone, 'Call ' + p.name) + btn('wa', p.phone, 'WhatsApp ' + p.name) : '') + '</div>'; };
+          var card = function (p, lead) { return '<article class="ld' + (lead ? '' : ' ld-l') + '">' + face(p) + '<h3>' + M.esc(p.name) + '</h3><p class="ld-r">' + M.esc(p.role) + '</p><div class="ld-c">' + btns(p) + '</div></article>'; };
           var groups = [], by = {};
           rows.forEach(function (p) { var d = p.dept || ''; if (!by[d]) { by[d] = []; groups.push(d); } by[d].push(p); });
-          var draw = function (v) {
-            var links = function (p) { return v === 2 ? hidden2(p, rows.indexOf(p)) : v === 3 ? '' : open1(p); };
-            tl.className = 'tv' + v;
-            tl.innerHTML = groups.map(function (d) {
-              if (!d) return v === 3 ? '<div class="mgmt"><div><h2>Management</h2><p>For matters that need the attention of MESCO’s management.</p></div>' + cta('Management') + '</div>'
-                : '<div class="leaders">' + by[d].map(function (p) { return '<article class="ld">' + face(p) + '<h3>' + M.esc(p.name) + '</h3><p class="ld-r">' + M.esc(p.role) + '</p><div class="ld-c">' + links(p) + '</div></article>'; }).join('') + '</div>';
-              return '<section class="dept"><div class="dept-side"><h2 class="dept-h">' + M.esc(d) + '</h2>' + (v === 3 ? cta(d) : '') + '</div><ul class="people">' + by[d].map(function (p) { return '<li class="pr">' + face(p) + '<div class="pr-n"><h3>' + M.esc(p.name) + '</h3><p>' + M.esc(p.role) + '</p></div><div class="pr-c">' + links(p) + '</div></li>'; }).join('') + '</ul></section>';
-            }).join('');
-            if (opts) $$('button', opts).forEach(function (b) { b.classList.toggle('on', +b.dataset.view === v); });
-          };
-          tl.addEventListener('click', function (e) { var b = e.target.closest('.rvl button'); if (!b) return; var p = rows[+b.dataset.i], a = document.createElement('a'); if (b.dataset.k === 'email') { a.href = 'mailto:' + p.email; a.textContent = p.email; } else { a.href = 'tel:' + p.phone.replace(/[^+\d]/g, ''); a.textContent = p.phone; } b.replaceWith(a); });
-          if (opts) { opts.hidden = false; opts.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var v = +b.dataset.view; draw(v); history.replaceState(null, '', v === 1 ? location.pathname : '?view=' + v); }); }
-          draw(+param('view') === 2 ? 2 : +param('view') === 3 ? 3 : 1);
+          tl.innerHTML = groups.map(function (d) {
+            var cards = '<div class="leaders">' + by[d].map(function (p) { return card(p, !d); }).join('') + '</div>';
+            return d ? '<section class="dept"><h2 class="dept-h">' + M.esc(d) + '</h2>' + cards + '</section>' : cards;
+          }).join('');
         }).catch(function () {});
     }
-    // "Contact our … team" form page
-    var cth = $('#ct-h');
-    if (cth && param('team')) { var tn = param('team').slice(0, 60); cth.textContent = 'Contact our ' + tn + ' team'; var h1 = $('.ph h1'); if (h1) h1.textContent = 'Contact our ' + tn + ' team'; $('#ct-p').textContent = 'Complete the form below and it will go straight to the ' + tn + ' team.'; var df = $('#req [name=department]'); if (df) df.value = tn; document.title = 'Contact our ' + tn + ' team | MESCO'; }
     var dlg = $('#tmd');
     if (dlg) {
       $$('.tm').forEach(function (b) { b.onclick = function () { var d = b.dataset; $('h2', dlg).textContent = d.n; $('.role', dlg).textContent = d.r; $('.dlg-d', dlg).textContent = d.d; $('.mono', dlg).textContent = d.i; var em = $('.dlg-em', dlg), ph = $('.dlg-ph', dlg); em.href = 'mailto:' + d.e; $('span', em).textContent = d.e; ph.href = 'tel:' + d.p.replace(/[^+\d]/g, ''); $('span', ph).textContent = d.p; dlg.showModal(); }; });

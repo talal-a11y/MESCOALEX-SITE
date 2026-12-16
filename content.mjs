@@ -106,8 +106,6 @@ export const PAGES = {
         'P&I Condition Surveys – Comprehensive assessment of vessel condition and operational practices to identify deficiencies and potential P&I risks, with practical recommendations to protect Owners’ and Clubs’ interests.',
         'Hull & Machinery Surveys – Comprehensive inspection of the vessel’s hull, machinery, equipment, and related systems to assess condition, identify damage or defects, and provide practical recommendations.',
       ]],
-      ['h2', 'Why Choose MESCO for Marine Surveys?'],
-      ['ticks', ['65+ Years of Maritime Experience', 'Coverage Across All Egyptian Ports', 'Qualified Third-Party Surveyors', 'Careful Surveyor Selection and Appointment', 'Prompt Attendance and Coordination', 'Independent and Objective Assessments', 'Comprehensive and Reliable Survey Reports', 'Practical Technical Recommendations', '24/7 Emergency Response']],
       ['h2', 'Need a Marine Survey?'],
       ['p', 'Whether responding to an emergency, conducting a routine inspection, or supporting a complex maritime case, MESCO coordinates the appropriate surveying expertise and prompt attendance required to protect your interests and support effective case resolution.'],
       ['cta', 'Contact Our Claims Team – Available 24/7'],
