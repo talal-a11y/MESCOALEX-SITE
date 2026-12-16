@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { minify as minJS } from 'terser';
 import { minify as minCSS } from 'csso';
 import { minify as minHTML } from 'html-minifier-terser';
@@ -7,7 +8,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 12.3 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 12.4 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -154,7 +155,19 @@ const tel = n => `<a href="tel:${n.replace(/[^+\d]/g, '')}">${esc(n)}</a>`;
 const mail = e => `<a href="mailto:${esc(e)}">${esc(e)}</a>`;
 
 const pages = {};
-const P = (route, title, body, cls = '') => { pages[route] = { title, body, cls }; };
+const SITE = (process.env.SITE_URL || 'https://gesture-synth-learn.vercel.app').replace(/\/$/, '');
+const clip = (t, n = 158) => { t = String(t).replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,;:.–-]+$/, '') + '…'; };
+/* One search description per page, each taken from MESCO's own wording for that page. */
+const DESC = {
+  '/': HOME.seoDesc,
+  '/services/': `MESCO services across Egypt: ${SERVICES.filter(s => !s.fixed).map(s => s.name).join(', ')}.`,
+  ...Object.fromEntries(SERVICES.filter(s => !s.fixed).map(s => [`/services/${s.slug}/`, `${PAGES[s.slug].title}: ${s.overview}.`])),
+  '/about/': ABOUT.paras[0], '/team/': TEAM_PAGE.intro[0], '/contact/': CONTACT.intro[0],
+  '/request-assistance/': `24/7 Emergency Assistance from MESCO. ${HOME.helpSub} ${CONTACT.emergencyLead} ${CONTACT.emergency.join(', ')}.`,
+  '/news/': 'News and circulars from MESCO, Middle East Survey & Control Office, Egypt.',
+  '/privacy/': 'Privacy Policy of MESCO, Middle East Survey & Control Office.', '/terms/': 'Terms & Conditions of MESCO, Middle East Survey & Control Office.',
+};
+const P = (route, title, body, cls = '') => { pages[route] = { title, body, cls, route, desc: clip(DESC[route] || HOME.seoDesc) }; };
 
 /* Trusted by: logos only. A club whose logo file has not arrived yet shows its name in the same tile. */
 const CLUB_SRC = 'https://vxyfumdmikkuzarbetga.supabase.co/storage/v1/object/public/media/clubs/';
@@ -176,7 +189,7 @@ P('/', HOME.seoTitle, `
 ${logoRow(HOME.appointments.slice(0, 9))}${logoRow(HOME.appointments.slice(9))}</section>
 <section class="team-sec"><span class="rule rv"></span><div class="wrap team-grid"><div class="team-copy"><h2 class="st split">${esc(HOME.teamTitle)}</h2><div class="rv">${HOME.team.map(p => `<p>${esc(p)}</p>`).join('')}<a class="btn btn-light" href="/team/">Meet Our Team ${icon('arrow')}</a></div></div><div class="team-v rv fx-r">${vid('team', 'portrait-v', true)}</div></div></section>`, 'home');
 
-P('/services/', 'Services | MESCO', pageHead('MESCO', 'Services', 'Surveys • Claims • Legal • Consultancy • Crew Support', 'expertise') +
+P('/services/', 'Services | MESCO', pageHead('MESCO', 'Services', 'Surveys • Claims • Legal • Crew Support', 'expertise') +
   `<section class="sec"><div class="wrap svc-list">${LINKED.map((s, i) => `<a class="svc-row rv" href="${svcHref(s)}"><span class="num">${String(i + 1).padStart(2, '0')}</span>${icon(s.icon, 'svc-ic')}<div><h2>${esc(s.name)}</h2><p>${esc(s.overview)}</p></div>${icon('arrow', 'go')}</a>`).join('')}</div></section>`);
 
 for (const s of SERVICES.filter(x => !x.fixed)) {
@@ -234,23 +247,36 @@ const appJs = await js(read('src/app.js'));
 const adminJs = await js('window.MESCO_ADMIN=function(){' + read('src/admin.js').replace("['Circular', 'Loss prevention', 'News']", JSON.stringify(CATS)) + '};');
 const FONTS = { disp: '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2', sans: '@fontsource-variable/dm-sans/files/dm-sans-latin-opsz-normal.woff2', serif: '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2', serifi: '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2', num: '@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2' };
 const favicon = MARK().replace('<svg class="mark"', '<svg xmlns="http://www.w3.org/2000/svg"');
-const doc = ({ title, body, cls }, head, tail) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title><meta name="description" content="${esc(HOME.seoDesc)}">${head}<script>document.documentElement.className='js'</script></head>
+const doc = ({ title, body, cls, desc, route }, head, tail) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title><meta name="description" content="${attr(desc || clip(HOME.seoDesc))}"><meta property="og:type" content="website"><meta property="og:site_name" content="MESCO"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc || clip(HOME.seoDesc))}"><meta property="og:url" content="${SITE}${route || '/'}"><meta property="og:image" content="${SITE}/assets/v/home.jpg"><meta name="twitter:card" content="summary_large_image">${head}<script>document.documentElement.className='js'</script></head>
 <body class="${cls}">${header}<main id="main">${body}</main>${footer}${tail}</body></html>`;
 const mini = h => minHTML(h, { collapseWhitespace: true, removeComments: true });
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(`${OUT}/assets`, { recursive: true });
-for (const [u, pg] of Object.entries(pages)) {
-  fs.mkdirSync(path.join(OUT, u), { recursive: true });
-  fs.writeFileSync(path.join(OUT, u, 'index.html'), await mini(doc(pg, '<link rel="stylesheet" href="/assets/styles.css"><link rel="icon" href="/assets/favicon.svg">', '<script src="/assets/posts.js"></script><script src="/assets/admin.js"></script><script src="/assets/app.js"></script>')));
-}
-fs.writeFileSync(`${OUT}/assets/styles.css`, css);
-fs.writeFileSync(`${OUT}/assets/posts.js`, postsJs); fs.writeFileSync(`${OUT}/assets/app.js`, appJs); fs.writeFileSync(`${OUT}/assets/admin.js`, adminJs);
 for (const [k, f] of Object.entries(FONTS)) fs.copyFileSync('node_modules/' + f, `${OUT}/assets/${k}.woff2`);
 for (const f of ['logo-navy.png', 'logo-white.png']) fs.copyFileSync('media/' + f, `${OUT}/assets/${f}`);
 if (has('media/clubs')) { fs.mkdirSync(`${OUT}/assets/clubs`, { recursive: true }); for (const f of fs.readdirSync('media/clubs')) fs.copyFileSync('media/clubs/' + f, `${OUT}/assets/clubs/${f}`); }
 fs.mkdirSync(`${OUT}/assets/v`, { recursive: true }); for (const f of fs.readdirSync('media/v')) fs.copyFileSync('media/v/' + f, `${OUT}/assets/v/${f}`);
 fs.writeFileSync(`${OUT}/assets/favicon.svg`, favicon);
+
+/* Versioned file names: every /assets/ address carries a short fingerprint of the file (?v=…). A changed file gets a new address,
+   so browsers can keep files for a year and still pick up an update at once, with no hard refresh. */
+const sha = buf => crypto.createHash('sha256').update(buf).digest();
+const fp = {};
+const stampRefs = txt => txt.replace(/\/assets\/[\w./-]+\.(?:mp4|jpg|png|svg|css|js|woff2)(?![\w?])/g, m => { const f = OUT + m; if (!fp[m] && fs.existsSync(f)) fp[m] = sha(fs.readFileSync(f)).toString('hex').slice(0, 10); return fp[m] ? `${m}?v=${fp[m]}` : m; });
+fs.writeFileSync(`${OUT}/assets/styles.css`, stampRefs(css));
+fs.writeFileSync(`${OUT}/assets/posts.js`, stampRefs(postsJs)); fs.writeFileSync(`${OUT}/assets/app.js`, stampRefs(appJs)); fs.writeFileSync(`${OUT}/assets/admin.js`, stampRefs(adminJs));
+const HEAD = '<link rel="stylesheet" href="/assets/styles.css"><link rel="icon" href="/assets/favicon.svg">', TAIL = '<script src="/assets/posts.js"></script><script src="/assets/admin.js"></script><script src="/assets/app.js"></script>';
+const INLINE = "document.documentElement.className='js'";
+for (const [u, pg] of Object.entries(pages)) {
+  fs.mkdirSync(path.join(OUT, u), { recursive: true });
+  fs.writeFileSync(path.join(OUT, u, 'index.html'), stampRefs(await mini(doc(pg, HEAD, TAIL))));
+}
+/* Page not found */
+fs.writeFileSync(`${OUT}/404.html`, stampRefs(await mini(doc({ title: 'Page not found | MESCO', cls: '', desc: 'Page not found.', route: '/', body: pageHead('Error 404', 'Page not found', 'The page you are looking for has moved or no longer exists.', 'help') +
+  `<section class="sec"><div class="wrap nf"><p class="lead">Use one of the links below, or contact us for assistance.</p><div class="btns"><a class="btn btn-primary" href="/">Home ${icon('arrow')}</a><a class="btn btn-ghost-d" href="/services/">Services</a><a class="btn btn-ghost-d" href="/contact/">Contact Us</a><a class="btn btn-sos" href="/request-assistance/"><span class="beacon"></span>24/7 Emergency Assistance</a></div></div></section>` }, HEAD, TAIL))));
+/* The security policy in vercel.json only lets this one inline script run; fail the build if the two ever drift apart. */
+{ const want = `'sha256-${sha(INLINE).toString('base64')}'`; const vj = fs.readFileSync('vercel.json', 'utf8'); if (!vj.includes(want)) throw new Error('vercel.json Content-Security-Policy needs script hash ' + want); if (!fs.readFileSync(`${OUT}/index.html`, 'utf8').includes(`<script>${INLINE}</script>`)) throw new Error('inline script changed'); }
 fs.writeFileSync(`${OUT}/robots.txt`, 'User-agent: *\nDisallow: /\n');
 
 /* Single self-contained file for offline review: every page, font and script inside one HTML. Not deployed. */

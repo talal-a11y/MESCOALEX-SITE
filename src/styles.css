@@ -865,3 +865,14 @@ main{animation:pt-in2 .45s var(--ease) both}
 body.pt-out main{transition:opacity .2s ease,transform .2s var(--ease);opacity:0;transform:translateY(-6px)}
 body.pt-out .hd{opacity:1}
 @media(prefers-reduced-motion:reduce){main{animation:none}body.pt-out main{transition:none}}
+
+/* ===== Draft 12.4: page-not-found page, tap heights on phones ===== */
+.nf .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn-ghost-d{border:1px solid var(--line);color:var(--ink);background:#fff}.btn-ghost-d:hover{border-color:var(--ink)}
+@media(max-width:900px){
+  .ft a{display:flex;align-items:center;min-height:44px;padding:0}
+  .ft-base a{display:inline-flex}
+  a.more,button.more{min-height:44px}
+  .office-g a,.quick-l a{display:flex;align-items:center;min-height:44px;padding:0}
+  .filters button{min-height:44px}
+}

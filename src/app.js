@@ -302,6 +302,7 @@
           if (push) history.pushState(null, '', u.pathname + u.search + u.hash);
           route = parse(u.pathname + u.search + u.hash);
           document.title = d.title; document.body.className = d.body.className;
+          var md = d.querySelector('meta[name=description]'), mh = document.querySelector('meta[name=description]'); if (md && mh) mh.content = md.content;
           var mn = $('#main'); mn.style.animation = 'none'; mn.innerHTML = nm.innerHTML; void mn.offsetWidth; mn.style.animation = '';
           var a = $('.hero-art'), t = $('.hero-txt'); if (a) a.style.transform = ''; if (t) t.style.transform = '';
           boot();
