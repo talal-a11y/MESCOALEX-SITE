@@ -8,7 +8,7 @@ import { NAV, SERVICES, HOME, PAGES, ABOUT, TEAM, TEAM_PAGE, CONTACT } from './c
 import { seoPages } from './seo.mjs';
 
 const OUT = 'public';
-const STAMP = 'Draft 12.4 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+const STAMP = 'Draft 12.5 · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const r1 = n => +n.toFixed(1);
 
@@ -171,8 +171,22 @@ const P = (route, title, body, cls = '') => { pages[route] = { title, body, cls,
 
 /* Trusted by: logos only. A club whose logo file has not arrived yet shows its name in the same tile. */
 const CLUB_SRC = 'https://vxyfumdmikkuzarbetga.supabase.co/storage/v1/object/public/media/clubs/';
-const clubLogo = ([n, f, x]) => { const loc = ['svg', 'png'].find(e => has(`media/clubs/${f}.${e}`)); const src = loc ? `/assets/clubs/${f}.${loc}` : x ? `${CLUB_SRC}${f}.${x}` : '';
-  return src ? `<span class="cl"><img src="${src}" alt="${esc(n)}" loading="lazy"></span>` : `<span class="cl cl-name">${esc(n)}</span>`; };
+/* Logos still stored in the database's file store are copied into the site at build time, so the strip never waits on a second server.
+   Each logo also carries its real width and height, so the row knows its size before the images arrive and cannot jump. */
+const CLUB_CACHE = '.cache/clubs'; fs.mkdirSync(CLUB_CACHE, { recursive: true });
+await Promise.all(HOME.appointments.filter(([, f, x]) => x && !['svg', 'png'].some(e => has(`media/clubs/${f}.${e}`)) && !has(`${CLUB_CACHE}/${f}.${x}`)).map(async ([, f, x]) => {
+  try { const r = await fetch(`${CLUB_SRC}${f}.${x}`, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(r.status); fs.writeFileSync(`${CLUB_CACHE}/${f}.${x}`, Buffer.from(await r.arrayBuffer())); }
+  catch (e) { console.warn(`club logo ${f}.${x} not copied (${e.message}); it will load from the file store`); }
+}));
+const dims = file => { try { const b = fs.readFileSync(file);
+  if (file.endsWith('.png')) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  const t = b.toString('utf8', 0, 4000), tag = (t.match(/<svg[^>]*>/i) || [''])[0], vb = tag.match(/viewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
+  if (vb) return [Math.round(+vb[1]), Math.round(+vb[2])];
+  const w = tag.match(/\bwidth=["']([\d.]+)/i), h = tag.match(/\bheight=["']([\d.]+)/i); return w && h ? [Math.round(+w[1]), Math.round(+h[1])] : null; } catch (e) { return null; } };
+const clubLogo = ([n, f, x]) => {
+  const loc = ['svg', 'png'].find(e => has(`media/clubs/${f}.${e}`)), cached = !loc && x && has(`${CLUB_CACHE}/${f}.${x}`);
+  const file = loc ? `media/clubs/${f}.${loc}` : cached ? `${CLUB_CACHE}/${f}.${x}` : '', src = file ? `/assets/clubs/${f}.${loc || x}` : x ? `${CLUB_SRC}${f}.${x}` : '', d = file && dims(file);
+  return src ? `<span class="cl"><img src="${src}" alt="${esc(n)}"${d ? ` width="${d[0]}" height="${d[1]}"` : ''} decoding="async"></span>` : `<span class="cl cl-name">${esc(n)}</span>`; };
 const logoRow = a => `<div class="mq mq-logos"><div class="mq-in">${a.map(clubLogo).join('')}${a.map(clubLogo).join('').replace(/alt="[^"]*"/g, 'alt="" aria-hidden="true"').replace(/class="cl/g, 'class="cl dup')}</div></div>`;
 
 const NUMS = [["<em class=\"cnt\" data-count=\"65\">65</em>+ Years", "Of maritime excellence"], ["24/7", "Emergency response, 365 days a year"], ["Nationwide Coverage", "Across all Egyptian ports"], ["One Trusted Partner", "Surveys, claims, legal, consultancy and crew support under one roof"]];
@@ -255,7 +269,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(`${OUT}/assets`, { recursive: true });
 for (const [k, f] of Object.entries(FONTS)) fs.copyFileSync('node_modules/' + f, `${OUT}/assets/${k}.woff2`);
 for (const f of ['logo-navy.png', 'logo-white.png']) fs.copyFileSync('media/' + f, `${OUT}/assets/${f}`);
-if (has('media/clubs')) { fs.mkdirSync(`${OUT}/assets/clubs`, { recursive: true }); for (const f of fs.readdirSync('media/clubs')) fs.copyFileSync('media/clubs/' + f, `${OUT}/assets/clubs/${f}`); }
+fs.mkdirSync(`${OUT}/assets/clubs`, { recursive: true }); for (const dir of ['media/clubs', CLUB_CACHE]) if (has(dir)) for (const f of fs.readdirSync(dir)) fs.copyFileSync(`${dir}/${f}`, `${OUT}/assets/clubs/${f}`);
 fs.mkdirSync(`${OUT}/assets/v`, { recursive: true }); for (const f of fs.readdirSync('media/v')) fs.copyFileSync('media/v/' + f, `${OUT}/assets/v/${f}`);
 fs.writeFileSync(`${OUT}/assets/favicon.svg`, favicon);
 

@@ -876,3 +876,7 @@ body.pt-out .hd{opacity:1}
   .office-g a,.quick-l a{display:flex;align-items:center;min-height:44px;padding:0}
   .filters button{min-height:44px}
 }
+
+/* ===== Draft 12.5: club-logo strip moves on its own layer, so the white-logo filter is applied once and not on every frame ===== */
+.trust .mq-logos .mq-in{will-change:transform;backface-visibility:hidden}
+.cl img{width:auto}
