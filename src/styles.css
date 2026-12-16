@@ -846,3 +846,15 @@ html,body{background:var(--deep)}main{background:#EEF3FA}
 /* footer: one labelled address per office */
 .ft-ad{margin:0 0 14px}.ft-ad b{display:block;color:#fff;font:600 .95rem/1.4 Disp,sans-serif;margin-bottom:2px}
 .ld-l .cb-pop a{color:var(--ink)}.ld-l .cb-pop a:hover{color:var(--sea)}
+
+/* ===== Draft 12.2: homepage hero fits the first screen on any laptop height; stronger veil behind the text ===== */
+@media(min-width:901px){
+  .home .hero{min-height:max(500px,calc(100svh - var(--hdh,100px)))}
+  .home .hero-txt{padding:clamp(22px,7vh,110px) 0 clamp(24px,5vh,70px)}
+  .hero-logo-slot{margin-bottom:clamp(12px,3vh,38px)}
+  .hero-logo{height:clamp(48px,min(8vw,12.5vh),118px)}
+  .hero-txt h1{font-size:clamp(1.900rem,min(4.600vw,8.200vh),4.600rem)}
+  .hero-txt .lead{font-size:clamp(.95rem,2.300vh,1.200rem);line-height:1.6;margin-top:clamp(8px,2vh,18px);color:#D6E1F2}
+  .hero-txt .btns{margin-top:clamp(14px,3.400vh,36px)}
+  .hero-veil{background:linear-gradient(90deg,rgba(10,20,48,.95) 0%,rgba(10,20,48,.88) 38%,rgba(10,20,48,.5) 62%,rgba(10,20,48,.12) 86%,rgba(10,20,48,.08) 100%),linear-gradient(0deg,rgba(10,20,48,.7),transparent 38%)}
+}
